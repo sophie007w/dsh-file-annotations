@@ -1,0 +1,37 @@
+{
+  "name": "dsh-file-annotations",
+  "version": "0.1.0-alpha.4",
+  "description": "文件批注 · 在预览中选取内容、直接引用到对话并从历史消息定位原文",
+  "type": "module",
+  "private": true,
+  "keywords": ["dsh-plugin","deepseek-harness","annotation"],
+  "repository": {"type":"git","url":"git+https://github.com/sophie007w/dsh-file-annotations.git"},
+  "engines": { "dsh": "0.4.0-rc.1" },
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": ["index.js","src/logic.js","src/bridge.js","client.js","cordis.patch.yml","使用说明.md"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dsh": {
+    "bundle": {"patch":"./cordis.patch.yml"},
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-api-workspace-files",
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-sidebar-documentpreview"
+      ]
+    }
+  }
+}

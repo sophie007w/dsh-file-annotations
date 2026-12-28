@@ -1,0 +1,196 @@
+const views=new Set(), unfinished=new Map()
+let popup
+const changed=s=>!!s.root?.querySelector("[data-textpreview-changed],[data-textpreview-meta-failed]")
+function active(s) {
+  return views.has(s)&&s.button.isConnected&&!!s.button.getClientRects().length&&!s.live.current.removed&&
+    (!s.root||s.root.dataset.textpreviewUrl===s.url)
+}
+function guard(s) {
+  if (!active(s)||!s.cwd) throw Error("请回到原来的对话再操作")
+  if(s.root&&(!s.file||changed(s)))throw Error("文件有变化或无法确认来源，请重新打开后核对")
+}
+async function version(s,file) {
+  guard(s)
+  if(!file||relative(s.cwd,file)!==file)throw Error("无法核对文件来源")
+  const r=await s.ctx.remote.workspaceFiles.stat(s.id,locationOf(s,file))
+  guard(s)
+  if(!r.ok||!r.value.version||r.value.absolutePath!==s.cwd.replace(/\/$/,"")+"/"+file)throw Error("无法访问，请检查文件和权限")
+  return r.value.version
+}
+async function verifyAttachment(s,n){
+  const v=await lookup(s,n.upload)
+  if(v.name!==n.file||v.message!==n.message||v.slot!==n.slot)throw Error("原附件已变化")
+  const stat=await s.ctx.remote.workspaceFiles.stat(s.id,{path:v.path})
+  guard(s)
+  if(!stat.ok||stat.value.absolutePath!==v.path||!stat.value.version)throw Error("附件已不可用")
+  return {path:v.path,version:stat.value.version}
+}
+async function check(s,n) {
+  if(n.upload){
+    const verified=await verifyAttachment(s,n)
+    if(n.version!==verified.version)throw Error("附件已变化，请核对原文")
+    return verified.path
+  }
+  if(await version(s,n.file)!==n.version)throw Error(n.file+" 已变化，请重新选择内容")
+}
+function fresh(s,selection) {
+  guard(s)
+  if (!s.version) throw Error("尚未确认文件版本，请重新打开")
+  return {...selection,origin:s.origin,upload:s.upload,message:s.message,slot:s.slot,turn:s.turn,id:crypto.randomUUID(),file:s.file,version:s.version,comment:""}
+}
+
+async function jump(s,n,historical=false) {
+  const path=await check(s,n)
+  guard(s)
+  dismiss()
+  const {file,origin,upload,message,slot,turn}=n
+  s.ctx.sidebarRight.openResource(registerFile(s,{file,origin,upload,message,slot,turn},path||file))
+  for(let i=0;i<70;i++){
+    await new Promise(resolve=>setTimeout(resolve,120))
+    const v=[...views].find(v=>v.key===s.key&&sameFile(n,v)&&active(v))
+    if(!v||v.version!==n.version||changed(v))continue
+    if(n.kind==="element"){await htmlOutline(v,n);return}
+    if(n.kind==="area"){notify(v,"请核对原区域 · "+n.loc);return}
+    if(n.kind==="word"){
+      const list=await originalWord(v)
+      const item=list?.querySelector('[data-paragraph="'+n.paragraph+'"]')
+      if(item&&item.textContent.includes(n.text)){item.scrollIntoView({block:"center"});item.classList.add("dfa-quote")}else notify(v,"未匹配原文段落")
+      return
+    }
+    if(n.kind==="cells"){await cellReview(v,n);return}
+    const page=n.page||n.parts?.[0]?.page
+    const target=page&&v.body.querySelector('[data-pdf-preview] [data-page-number="'+page+'"]')
+    if(target&&i%10===0)target.scrollIntoView({block:"center"})
+    if(n.kind==="text"&&n.parts.length>1){
+      const visible=n.parts.filter(p=>textRange(v.body,p))
+      if(visible.length!==n.parts.length){
+        if(i===69)notify(v,"部分页尚未加载，请按引用中的页码核对")
+        continue
+      }
+    }
+    const r=rectangles(v.body,n)[0]
+    if(r){
+      v.track()
+      if(historical)flash(v,n)
+      const b=v.body.getBoundingClientRect()
+      v.body.scrollBy(0,r.top-b.top-b.height/3)
+      v.schedule()
+      if(!historical)notify(v,"#"+n.no+" · "+n.loc)
+      return
+    }
+  }
+  notify(s,"未能定位，请核对文件版本和预览页")
+}
+
+function watch(s) {
+  let frame
+  s.schedule=()=>{if(!frame&&!s.controller.signal.aborted)frame=requestAnimationFrame(()=>{frame=0;draw(s)})}
+  // A sliding sidebar changes viewport coordinates without resizing its body.
+  // Track the bounding box during transitions, never redraw a stationary marker.
+  let followFrame,until=0,last
+  function follow(){
+    followFrame=0
+    if(s.controller.signal.aborted)return
+    const b=s.body.getBoundingClientRect()
+    const current=[b.left,b.top,b.width,b.height].join(",")
+    if(last!==current){last=current;s.schedule()}
+    if(performance.now()<until)followFrame=requestAnimationFrame(follow)
+  }
+  function track(){
+    until=performance.now()+950
+    if(!followFrame)followFrame=requestAnimationFrame(follow)
+  }
+  track()
+  s.track=track
+  const observer=new MutationObserver(s.schedule)
+  observer.observe(s.body,{subtree:true,childList:true,characterData:true})
+  const resize=new ResizeObserver(s.schedule)
+  resize.observe(s.body)
+  const opts={signal:s.controller.signal,capture:true}
+  window.addEventListener("scroll",s.schedule,opts)
+  window.addEventListener("resize",s.schedule,opts)
+  for(const event of ["transitionrun","transitionend","animationstart","animationend"])window.addEventListener(event,e=>{
+    if(e.target?.contains?.(s.body)||s.body.contains(e.target))track()
+  },opts)
+  s.body.addEventListener("mouseup",()=>requestAnimationFrame(()=>{
+    if(!active(s)||popup?.editing)return
+    try{
+      const picked=captureText(s.body)
+      if(picked)offer(s,fresh(s,picked),getSelection().getRangeAt(0).getBoundingClientRect())
+      else if(popup?.offer)dismiss()
+    }catch(err){notify(s,err.message)}
+  }),opts)
+  function bind(){
+    if(s.controller.signal.aborted)return
+    if(!active(s)){setTimeout(bind,400);return}
+    ;(async()=>{
+      if(!s.file)await restoreSource(s,s.absolutePath)
+      if(s.url!==resource(s.id,s.absolutePath))throw Error("文件来源不匹配")
+      if(s.upload){
+        const verified=await verifyAttachment(s,s)
+        if(s.absolutePath!==verified.path)throw Error("请重新打开此附件")
+        s.version=verified.version
+      }else s.version=await version(s,s.file)
+      s.schedule()
+    })().catch(err=>{s.issue=err.message})
+  }
+  bind()
+  return ()=>{observer.disconnect();resize.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(followFrame)}
+}
+
+async function apply(ctx) {
+  await ctx.remote.$mount(bridge())
+  ctx.inject(["slots","sidebarRight","remote","remote:workspaceFiles","remote:annotationFiles","sessions","conversation","uiConversation"],mount)
+}
+function mount(ctx) {
+  registerHistory(ctx)
+  const style=node("style","",styles)
+  document.head.append(style)
+  const escape=e=>{if(e.key==="Escape"&&popup&&!e.isComposing){e.preventDefault();e.stopPropagation();dismiss()}}
+  window.addEventListener("keydown",escape,true)
+  ctx.on?.("dispose",()=>{style.remove();window.removeEventListener("keydown",escape,true);dismiss();unfinished.clear();opened.clear()})
+  function Entry(p) {
+    const id=p.sessionId, cwd=p.useSessions(x=>x.byId[id]?.projectionValues?.workingDirectory||x.byId[id]?.cwd)
+    const input=p.useInput(x=>x),removed=p.useSession(x=>x.removed)
+    const button=React.useRef(), live=React.useRef()
+    const [attempt,retry]=React.useReducer(x=>x+1,0)
+    live.current={input,actions:p.inputActions,removed}
+    React.useLayoutEffect(()=>{
+      const btn=button.current, root=btn.closest("[data-textpreview-url]")
+      // The header may mount during the loading state, before the preview has a URL.
+      if(p.absolutePath&&(!root||!root.querySelector("[data-textpreview-body]"))){
+        const timer=setTimeout(retry,Math.min(800,40+attempt*40))
+        return ()=>clearTimeout(timer)
+      }
+      const file=p.absolutePath&&relative(cwd,p.absolutePath)
+      const s={key:JSON.stringify([cwd,id]),id,cwd,ctx,file,button:btn,live,root,controller:new AbortController()}
+      views.add(s)
+      let stop
+      if(root){
+        s.url=root.dataset.textpreviewUrl
+        s.body=root.querySelector("[data-textpreview-body]")
+        s.layer=node("div","dfa-layer")
+        document.body.append(s.layer)
+        s.absolutePath=p.absolutePath
+        Object.assign(s,opened.get(s.url)||{})
+        stop=watch(s)
+      }
+      if(!root){linkQuotes(s);linkHistory(s)}
+      btn.onclick=()=>{try{guard(s);if(s.issue)throw Error(s.issue);home(s)}catch(err){notify(s,err.message)}}
+      if(cwd)refresh(s)
+      return ()=>{
+        if(s.live.current.removed)unfinished.delete(s.key)
+        views.delete(s);s.controller.abort();stop?.();s.layer?.remove();s.toast?.remove()
+        if(popup?.s===s)dismiss()
+        clearTimeout(s.flashTimer);btn.onclick=null
+      }
+    },[id,cwd,p.absolutePath,attempt])
+    React.useLayoutEffect(()=>{
+      if(!p.absolutePath)for(const s of views)if(s.live===live)s.sync?.()
+    },[input.attachmentIds,input.phase])
+    return React.createElement("button",{type:"button",className:"dfa-entry",ref:button,title:"文件批注", "data-dfa":p.absolutePath?"doc":"chat"},p.absolutePath?"批注":"文件批注")
+  }
+  for(const name of ["conversation.input.left","sidebar.right.tab.document.actions"]){
+    ctx.slots.inject(name,()=>ctx.slots.register({name,id:"dsh-file-annotations"},Entry))
+  }
+}
