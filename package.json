@@ -1,6 +1,6 @@
 {
   "name": "dsh-file-annotations",
-  "version": "0.1.0-alpha.4",
+  "version": "0.1.0-alpha.5",
   "description": "文件批注 · 在预览中选取内容、直接引用到对话并从历史消息定位原文",
   "type": "module",
   "private": true,

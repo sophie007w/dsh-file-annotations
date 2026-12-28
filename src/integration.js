@@ -11,18 +11,31 @@ function guard(s) {
 }
 async function version(s,file) {
   guard(s)
-  if(!file||relative(s.cwd,file)!==file)throw Error("无法核对文件来源")
-  const r=await s.ctx.remote.workspaceFiles.stat(s.id,locationOf(s,file))
+  if(file===".")throw Error("请选择文件")
+  const location=locationOf(s,file)
+  const r=await s.ctx.remote.workspaceFiles.stat(s.id,location)
   guard(s)
-  if(!r.ok||!r.value.version||r.value.absolutePath!==s.cwd.replace(/\/$/,"")+"/"+file)throw Error("无法访问，请检查文件和权限")
+  if(!r.ok)throw Error(fileFailure(r.error))
+  if(!samePath(r.value.absolutePath,location.path))throw Error("文件实际位置与所选路径不符，请从工作目录打开原文件")
+  if(!r.value.version)throw Error("未能获取文件版本，请刷新文件后重试")
   return r.value.version
+}
+function fileFailure(error){
+  switch(error?.code){
+    case "workspace-file/not-found":return "找不到文件，可能已移动或删除，请刷新目录"
+    case "workspace-file/not-regular-file":return "无法读取此文件类型，请选择原文件而非链接或目录"
+    case "workspace-file/outside-workspace":return "文件不在当前会话的工作目录中，请切换到对应工作区"
+    case "workspace-file/too-large":return "文件超出 Harness 的读取大小限制"
+    case "gateway/forbidden":case "gateway/permission-denied":return "Harness 未授权当前会话读取此文件"
+    default:return "Harness 未能读取文件，请先在自带预览中打开核对"
+  }
 }
 async function verifyAttachment(s,n){
   const v=await lookup(s,n.upload)
   if(v.name!==n.file||v.message!==n.message||v.slot!==n.slot)throw Error("原附件已变化")
   const stat=await s.ctx.remote.workspaceFiles.stat(s.id,{path:v.path})
   guard(s)
-  if(!stat.ok||stat.value.absolutePath!==v.path||!stat.value.version)throw Error("附件已不可用")
+  if(!stat.ok||!samePath(stat.value.absolutePath,v.path)||!stat.value.version)throw Error("附件已不可用")
   return {path:v.path,version:stat.value.version}
 }
 async function check(s,n) {
@@ -128,7 +141,7 @@ function watch(s) {
       if(s.url!==resource(s.id,s.absolutePath))throw Error("文件来源不匹配")
       if(s.upload){
         const verified=await verifyAttachment(s,s)
-        if(s.absolutePath!==verified.path)throw Error("请重新打开此附件")
+        if(!samePath(s.absolutePath,verified.path))throw Error("请重新打开此附件")
         s.version=verified.version
       }else s.version=await version(s,s.file)
       s.schedule()

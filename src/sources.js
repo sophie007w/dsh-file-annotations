@@ -10,10 +10,10 @@ async function lookup(s,key){
   return data
 }
 function locationOf(s,file){
-  return {path:file.startsWith("/")?file:s.cwd.replace(/\/$/,"")+(file==="."?"":"/"+file)}
+  return {path:workspacePath(s.cwd,file)}
 }
 function registerFile(s,source,path){
-  const url=resource(s.id,locationOf(s,path).path)
+  const url=resource(s.id,source.upload?path:locationOf(s,path).path)
   opened.set(url,source)
   for(const v of views)if(v.key===s.key&&v.url===url){
     Object.assign(v,source)
@@ -30,7 +30,7 @@ async function openSource(s,item){
     if(verified.name!==item.name)throw Error("附件记录已变化，请重新打开")
     path=verified.path
     const stat=await s.ctx.remote.workspaceFiles.stat(s.id,{path})
-    if(!stat.ok||stat.value.absolutePath!==path)throw Error("宿主无法读取附件，请重新提供原文件")
+    if(!stat.ok||!samePath(stat.value.absolutePath,path))throw Error("宿主无法读取附件，请重新提供原文件")
     source={file:item.name,origin:"upload",message:verified.message,slot:verified.slot,upload:item.key}
   }else{
     path=item.name
@@ -80,9 +80,9 @@ function linkHistory(s){
 async function restoreSource(s,path){
   let match
   const {items}=await lookup(s,"list")
-  for(const f of items.filter(f=>f.kind==="upload"&&path.endsWith("/"+f.name))){
+  for(const f of items.filter(f=>f.kind==="upload"&&absoluteFile(path)?.endsWith("/"+f.name))){
     const v=await lookup(s,f.key)
-    if(v.path===path){
+    if(samePath(v.path,path)){
       if(match)throw Error("同一文件被多次上传，请从对话文件指定消息")
       match={file:v.name,origin:"upload",slot:v.slot,message:v.message,upload:v.key}
     }

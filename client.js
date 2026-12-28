@@ -2,16 +2,51 @@ window.__ModuleLoader__.load({id:"dsh-file-annotations",factory:require=>{
 "use strict"
 const React = require("react")
 const styles = ".dfa-panel,.dfa-offer,.dfa-toast,.dfa-tip,.dfa-entry,.dfa-pin{\n  font:13px/1.55 -apple-system,BlinkMacSystemFont,\"PingFang SC\",sans-serif;\n  color:#242622;\n}\n.dfa-panel,.dfa-offer,.dfa-toast,.dfa-tip{\n  position:fixed;z-index:100012;background:#fff;border:1px solid #e6e6e2;\n  box-shadow:0 8px 32px #1721231c,0 2px 6px #1721230d;border-radius:16px;\n}\n.dfa-panel{top:82px;right:18px;padding:16px;display:flex;flex-direction:column;gap:12px;\n  width:min(398px,calc(100vw - 36px));max-height:calc(100vh - 108px);overflow:auto;box-sizing:border-box}\n.dfa-panel *{box-sizing:border-box}\n.dfa-panel p,.dfa-panel pre,.dfa-panel blockquote{margin:0}\n.dfa-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.dfa-title{font-size:16px;flex:1}\n.dfa-button,.dfa-entry{border:0;border-radius:8px;background:#f4f5f3;color:#30332e;\n  padding:6px 10px;cursor:pointer;font:inherit;line-height:1.45;overflow-wrap:anywhere}\n.dfa-entry{font-size:12px;padding:4px 8px;white-space:nowrap;flex-shrink:0}\n.dfa-button:hover,.dfa-entry:hover{background:#e9ebe6}\n.dfa-button:disabled{opacity:.45;cursor:default}\n.dfa-primary,.dfa-active{background:#232822;color:white}\n.dfa-primary:hover,.dfa-active:hover{background:#454a44}\n.dfa-close{background:none;font-size:20px;padding:0 8px}\n.dfa-danger{color:#9f382b;background:#fff4ef;margin-right:auto}\n.dfa-path{font-size:12px;color:#62655e;overflow-wrap:anywhere;flex:1}\n.dfa-list{display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:46px}\n.dfa-list>*{flex-shrink:0}\n.dfa-file{background:#fafaf9;text-align:left;line-height:2}\n.dfa-muted,.dfa-warn{color:#6b7066;font-size:12px;overflow-wrap:anywhere}\n.dfa-warn{color:#99570a}\n.dfa-card{border-bottom:1px solid #ecece8;padding:10px 0;display:grid;gap:8px}\n.dfa-snippet,.dfa-quote{white-space:pre-wrap;border-left:3px solid #ebc54a;background:#fff9df;\n  border-radius:4px;padding:8px 10px;max-height:126px;overflow:auto;overflow-wrap:anywhere;font:inherit}\n.dfa-full{max-height:55vh}\n.dfa-comment{white-space:pre-wrap;overflow-wrap:anywhere}\n.dfa-image{object-fit:contain;max-height:190px;max-width:100%}\n.dfa-input,.dfa-search{border:1px solid #dcded8;border-radius:10px;background:white;color:#252825;\n  font:inherit;resize:vertical;padding:10px;width:100%;min-height:42px}\n.dfa-input{height:96px}\n.dfa-input:focus,.dfa-search:focus{outline:2px solid #8b9784}\n.dfa-offer{padding:5px;border-radius:12px}\n.dfa-toast,.dfa-tip{bottom:75px;left:50%;transform:translateX(-50%);background:#292c28;color:white;\n  padding:9px 16px;pointer-events:none;z-index:100015;max-width:80vw;overflow-wrap:anywhere}\n.dfa-layer,.dfa-cover{position:fixed;inset:0;pointer-events:none;z-index:100010}\n.dfa-highlight,.dfa-pin,.dfa-box{position:fixed;pointer-events:none}\n.dfa-highlight{background:#f9d22c55;border-radius:2px}\n.dfa-box{border:1.5px solid #efb114;background:#f9d22c24;box-sizing:border-box}\n.dfa-pin{pointer-events:auto;background:#ffdf70;color:#4b3710;border-radius:50%;min-width:21px;height:21px;\n  padding:0 4px;font-weight:600;box-shadow:0 1px 4px #1b180e26}\n.dfa-pin:hover{background:#ffcc25}\n.dfa-cover{inset:auto;pointer-events:auto;cursor:crosshair;touch-action:none;user-select:none;z-index:100011}\n@media(max-width:720px){.dfa-panel{top:auto;right:8px;bottom:10px;width:calc(100vw - 16px);max-height:60vh}}\n.dfa-word{user-select:text;white-space:pre-wrap}\n.dfa-element:hover,.dfa-selected{outline:2px solid #5b7d60;outline-offset:-2px}\n.dfa-element .dfa-snippet{max-height:62px}\n.dfa-panel:focus-within{overscroll-behavior:contain}\n[data-message-attachments] > span[title]{cursor:pointer}\n.dfa-grid{border-collapse:separate;border-spacing:0;font-size:12px;line-height:1.6;width:max-content;min-width:100%}\n.dfa-grid th,.dfa-grid td{border-right:1px solid #dedfd6;border-bottom:1px solid #dedfd6;padding:5px 9px;max-width:230px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff7cc}\n.dfa-grid th{background:#f0f1ee;position:sticky;top:0}\n.dfa-grid th:first-child{left:0}\n.dfa-grid tr:first-child th:first-child{z-index:1}\n.dfa-history{display:inline-flex;flex-direction:column;vertical-align:middle;max-width:100%;gap:3px;background:rgba(128,128,128,.075);color:inherit;text-align:left;border:0;border-left:3px solid #e7b933;border-radius:5px 11px 11px 5px;padding:8px 12px;margin:3px 2px;cursor:pointer;font:inherit;white-space:normal;overflow-wrap:anywhere}\n.dfa-history:hover{background:rgba(210,162,20,.13)}\n.dfa-history-source{font-size:12px;font-weight:600}\n.dfa-history-excerpt{font-size:12px;opacity:.72;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.dfa-history-comment{white-space:pre-wrap}\n.dfa-flash{background:#ffcf3570;outline:2px solid #eead05}\n[data-dfa-quote] [data-quote-preview-text] > span:last-child{display:none}\n[data-dfa-quote] [data-quote-preview-text]{cursor:pointer}\n.dfa-element-pair{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px}\n.dfa-element-pair>.dfa-button:last-child{font-size:11px}\n.dfa-panel button:focus-visible,.dfa-history:focus-visible{outline:2px solid #5275cb;outline-offset:-2px}\n.dfa-panel .dfa-list {max-height:58vh}\n"
-function relative(root, file) {
-  if (!root || !file || /[\x00-\x1f\\]/.test(file)) return null
-  const base = root.replace(/\/$/, "") + "/"
-  const path = file.startsWith(base) ? file.slice(base.length) : file
-  if (path.split("/").some(s => !s || s === "." || s === "..")) return null
-  return path
+// Harness returns native paths from stat/readBytes, but file addresses and
+// quoted workspace paths use '/'. Preserve the case of every file segment.
+const drivePath = path => /^[a-z]:[\\/]/i.test(path)
+function portablePath(path) {
+  return drivePath(path) ? path[0].toUpperCase()+path.slice(1).replace(/\\/g,"/") : path
+}
+function validSegments(path,windows) {
+  return !/[\x00-\x1f\\]/.test(path) && path.split("/").every(part =>
+    part && part!=="." && part!==".." && !(windows && /:|[. ]$/.test(part)))
+}
+function absoluteFile(path) {
+  if(typeof path!=="string")return null
+  const win=drivePath(path),full=portablePath(path)
+  if(!win&&!full.startsWith("/"))return null
+  return validSegments(full.slice(win?3:1),win)?full:null
+}
+function samePath(a,b) {
+  const path=absoluteFile(a)
+  return !!path && path===absoluteFile(b)
+}
+function relative(root,file) {
+  if(typeof root!=="string"||!root||typeof file!=="string"||!file)return null
+  const win=drivePath(root)
+  const base=portablePath(root).replace(/\/+$/,"")+"/"
+  if(!win&&!root.startsWith("/"))return null
+  if(!win&&/^[a-z]:/i.test(file))return null
+  let path=win?portablePath(file).replace(/\\/g,"/"):file
+  if(path.startsWith("/")||drivePath(path)){
+    if(!path.startsWith(base))return null
+    path=path.slice(base.length)
+  }
+  return validSegments(path,win)?path:null
+}
+
+function workspacePath(root,file) {
+  if(file===".")return root
+  if(!file||relative(root,file)!==file)throw Error("无法核对文件来源")
+  const path=portablePath(root).replace(/\/+$/,"")+"/"+file
+  if(!absoluteFile(path))throw Error("无法核对工作目录")
+  return drivePath(root)?path.replace(/\//g,"\\"):path
 }
 
 function resource(session,path) {
-  return "dsh-resource://file/session/"+encodeURIComponent(session)+"/"+path.split("/").map(x=>encodeURIComponent(x).replace(/%3A/gi,":")).join("/")
+  const encode=x=>encodeURIComponent(x).replace(/%3A/gi,":")
+  return "dsh-resource://file/session/"+encode(session)+"/"+portablePath(path).split("/").map(encode).join("/")
 }
 
 function findText(full, anchor) {
@@ -185,10 +220,10 @@ async function lookup(s,key){
   return data
 }
 function locationOf(s,file){
-  return {path:file.startsWith("/")?file:s.cwd.replace(/\/$/,"")+(file==="."?"":"/"+file)}
+  return {path:workspacePath(s.cwd,file)}
 }
 function registerFile(s,source,path){
-  const url=resource(s.id,locationOf(s,path).path)
+  const url=resource(s.id,source.upload?path:locationOf(s,path).path)
   opened.set(url,source)
   for(const v of views)if(v.key===s.key&&v.url===url){
     Object.assign(v,source)
@@ -205,7 +240,7 @@ async function openSource(s,item){
     if(verified.name!==item.name)throw Error("附件记录已变化，请重新打开")
     path=verified.path
     const stat=await s.ctx.remote.workspaceFiles.stat(s.id,{path})
-    if(!stat.ok||stat.value.absolutePath!==path)throw Error("宿主无法读取附件，请重新提供原文件")
+    if(!stat.ok||!samePath(stat.value.absolutePath,path))throw Error("宿主无法读取附件，请重新提供原文件")
     source={file:item.name,origin:"upload",message:verified.message,slot:verified.slot,upload:item.key}
   }else{
     path=item.name
@@ -255,9 +290,9 @@ function linkHistory(s){
 async function restoreSource(s,path){
   let match
   const {items}=await lookup(s,"list")
-  for(const f of items.filter(f=>f.kind==="upload"&&path.endsWith("/"+f.name))){
+  for(const f of items.filter(f=>f.kind==="upload"&&absoluteFile(path)?.endsWith("/"+f.name))){
     const v=await lookup(s,f.key)
-    if(v.path===path){
+    if(samePath(v.path,path)){
       if(match)throw Error("同一文件被多次上传，请从对话文件指定消息")
       match={file:v.name,origin:"upload",slot:v.slot,message:v.message,upload:v.key}
     }
@@ -507,7 +542,7 @@ async function fileBytes(s){
   guard(s)
   const r=await s.ctx.remote.workspaceFiles.readBytes(s.id,{path:s.absolutePath},{},s.controller.signal)
   guard(s)
-  if(!r.ok||!r.value.eof||r.value.version!==s.version||r.value.absolutePath!==s.absolutePath)
+  if(!r.ok||!r.value.eof||r.value.version!==s.version||!samePath(r.value.absolutePath,s.absolutePath))
     throw Error("文件无法完整读取，或版本已更改")
   return r.value.data
 }
@@ -1232,18 +1267,31 @@ function guard(s) {
 }
 async function version(s,file) {
   guard(s)
-  if(!file||relative(s.cwd,file)!==file)throw Error("无法核对文件来源")
-  const r=await s.ctx.remote.workspaceFiles.stat(s.id,locationOf(s,file))
+  if(file===".")throw Error("请选择文件")
+  const location=locationOf(s,file)
+  const r=await s.ctx.remote.workspaceFiles.stat(s.id,location)
   guard(s)
-  if(!r.ok||!r.value.version||r.value.absolutePath!==s.cwd.replace(/\/$/,"")+"/"+file)throw Error("无法访问，请检查文件和权限")
+  if(!r.ok)throw Error(fileFailure(r.error))
+  if(!samePath(r.value.absolutePath,location.path))throw Error("文件实际位置与所选路径不符，请从工作目录打开原文件")
+  if(!r.value.version)throw Error("未能获取文件版本，请刷新文件后重试")
   return r.value.version
+}
+function fileFailure(error){
+  switch(error?.code){
+    case "workspace-file/not-found":return "找不到文件，可能已移动或删除，请刷新目录"
+    case "workspace-file/not-regular-file":return "无法读取此文件类型，请选择原文件而非链接或目录"
+    case "workspace-file/outside-workspace":return "文件不在当前会话的工作目录中，请切换到对应工作区"
+    case "workspace-file/too-large":return "文件超出 Harness 的读取大小限制"
+    case "gateway/forbidden":case "gateway/permission-denied":return "Harness 未授权当前会话读取此文件"
+    default:return "Harness 未能读取文件，请先在自带预览中打开核对"
+  }
 }
 async function verifyAttachment(s,n){
   const v=await lookup(s,n.upload)
   if(v.name!==n.file||v.message!==n.message||v.slot!==n.slot)throw Error("原附件已变化")
   const stat=await s.ctx.remote.workspaceFiles.stat(s.id,{path:v.path})
   guard(s)
-  if(!stat.ok||stat.value.absolutePath!==v.path||!stat.value.version)throw Error("附件已不可用")
+  if(!stat.ok||!samePath(stat.value.absolutePath,v.path)||!stat.value.version)throw Error("附件已不可用")
   return {path:v.path,version:stat.value.version}
 }
 async function check(s,n) {
@@ -1349,7 +1397,7 @@ function watch(s) {
       if(s.url!==resource(s.id,s.absolutePath))throw Error("文件来源不匹配")
       if(s.upload){
         const verified=await verifyAttachment(s,s)
-        if(s.absolutePath!==verified.path)throw Error("请重新打开此附件")
+        if(!samePath(s.absolutePath,verified.path))throw Error("请重新打开此附件")
         s.version=verified.version
       }else s.version=await version(s,s.file)
       s.schedule()

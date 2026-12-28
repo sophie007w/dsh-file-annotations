@@ -1,5 +1,5 @@
 import {bridge} from "./src/bridge.js"
-import {relative} from "./src/logic.js"
+import {absoluteFile,relative} from "./src/logic.js"
 
 export const inject=["sessions","attachments","sessionPersistence","typert","workspaceFiles"]
 const maxPreview=32*1024*1024
@@ -21,7 +21,7 @@ export function enumerate(events,cwd){
     }
     if(type==="deliverables/presented"&&Number.isSafeInteger(data.turn)&&data.turn>0&&data.callId&&Array.isArray(data.files)){
       for(const [i,f] of data.files.entries()){
-        const file=typeof f?.path==="string"&&relative(cwd,f.path.replace(/^\.\/+/,""))
+        const file=typeof f?.path==="string"&&relative(cwd,f.path.replace(/^\.[\\/](?![\\/])/,""))
         if(file)items.push({key:seq+"."+i,kind:"delivery",turn:data.turn,name:file})
       }
     }
@@ -56,7 +56,7 @@ export async function resolveFile(ctx,{sessionId,workspaceRoot},key,signal){
   }
   if(size!==ref.bytes)throw Error("附件不完整")
   const path=ctx.attachments.fileHostPath(ref)
-  if(!path||!path.startsWith("/")||!path.endsWith("/"+ref.name))throw Error("无本地预览路径")
+  if(!absoluteFile(path)?.endsWith("/"+ref.name))throw Error("无本地预览路径")
   return {path,name:item.name,message:item.message,slot:item.slot,key}
 }
 

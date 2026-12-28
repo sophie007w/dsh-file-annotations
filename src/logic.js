@@ -1,13 +1,48 @@
-export function relative(root, file) {
-  if (!root || !file || /[\x00-\x1f\\]/.test(file)) return null
-  const base = root.replace(/\/$/, "") + "/"
-  const path = file.startsWith(base) ? file.slice(base.length) : file
-  if (path.split("/").some(s => !s || s === "." || s === "..")) return null
-  return path
+// Harness returns native paths from stat/readBytes, but file addresses and
+// quoted workspace paths use '/'. Preserve the case of every file segment.
+const drivePath = path => /^[a-z]:[\\/]/i.test(path)
+function portablePath(path) {
+  return drivePath(path) ? path[0].toUpperCase()+path.slice(1).replace(/\\/g,"/") : path
+}
+function validSegments(path,windows) {
+  return !/[\x00-\x1f\\]/.test(path) && path.split("/").every(part =>
+    part && part!=="." && part!==".." && !(windows && /:|[. ]$/.test(part)))
+}
+export function absoluteFile(path) {
+  if(typeof path!=="string")return null
+  const win=drivePath(path),full=portablePath(path)
+  if(!win&&!full.startsWith("/"))return null
+  return validSegments(full.slice(win?3:1),win)?full:null
+}
+export function samePath(a,b) {
+  const path=absoluteFile(a)
+  return !!path && path===absoluteFile(b)
+}
+export function relative(root,file) {
+  if(typeof root!=="string"||!root||typeof file!=="string"||!file)return null
+  const win=drivePath(root)
+  const base=portablePath(root).replace(/\/+$/,"")+"/"
+  if(!win&&!root.startsWith("/"))return null
+  if(!win&&/^[a-z]:/i.test(file))return null
+  let path=win?portablePath(file).replace(/\\/g,"/"):file
+  if(path.startsWith("/")||drivePath(path)){
+    if(!path.startsWith(base))return null
+    path=path.slice(base.length)
+  }
+  return validSegments(path,win)?path:null
+}
+
+export function workspacePath(root,file) {
+  if(file===".")return root
+  if(!file||relative(root,file)!==file)throw Error("无法核对文件来源")
+  const path=portablePath(root).replace(/\/+$/,"")+"/"+file
+  if(!absoluteFile(path))throw Error("无法核对工作目录")
+  return drivePath(root)?path.replace(/\//g,"\\"):path
 }
 
 export function resource(session,path) {
-  return "dsh-resource://file/session/"+encodeURIComponent(session)+"/"+path.split("/").map(x=>encodeURIComponent(x).replace(/%3A/gi,":")).join("/")
+  const encode=x=>encodeURIComponent(x).replace(/%3A/gi,":")
+  return "dsh-resource://file/session/"+encode(session)+"/"+portablePath(path).split("/").map(encode).join("/")
 }
 
 export function findText(full, anchor) {

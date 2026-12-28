@@ -25,9 +25,11 @@
 
 以上为 Harness 实机截图，使用示例文档和本地模拟历史消息。
 
-**社区测试版 0.1.0-alpha.4**　适配 DeepSeek Harness **0.4.0-rc.1**，实测平台为 macOS。非官方插件。其他版本可能无法加载。
+**社区测试版 0.1.0-alpha.5**　适配 DeepSeek Harness **0.4.0-rc.1**。已修复 Windows 工作目录中点击文件误报「无法访问」的问题。macOS 已实测，Windows 已通过路径模拟测试，尚待真机复核。其他 Harness 版本可能无法加载。
 
 ## 安装
+
+**从旧版更新**　如果 Windows 上能看到文件列表，点击后却提示「无法访问，请检查文件和权限」，请更新至 [v0.1.0-alpha.5](https://github.com/sophie007w/dsh-file-annotations/releases/tag/v0.1.0-alpha.5)。先保存未发送内容，再通过插件管理更新并重启 Harness。可复制下方提示词让 Agent 协助更新，无需扩大文件访问权限。
 
 ### 复制给 Agent 安装
 
@@ -35,11 +37,11 @@
 
 ```text
 请帮我在当前使用的 DeepSeek Harness 中安装「文件批注」插件。
-请使用这个版本 https://github.com/sophie007w/dsh-file-annotations/releases/tag/v0.1.0-alpha.4
+请使用这个版本 https://github.com/sophie007w/dsh-file-annotations/releases/tag/v0.1.0-alpha.5
 
-1. 先检查 Harness 版本和当前配置。插件 v0.1.0-alpha.4 适配 Harness 0.4.0-rc.1。
+1. 先检查 Harness 版本和当前配置。插件 v0.1.0-alpha.5 适配 Harness 0.4.0-rc.1。
    如果版本不匹配或无法确认当前配置，请先问我，不要自动升级或切换配置。
-2. 通过 Harness 的插件管理功能安装仓库中的 v0.1.0-alpha.4 版本。
+2. 通过 Harness 的插件管理功能安装仓库中的 v0.1.0-alpha.5 版本。
    如果已安装同一版本，直接验证即可。如果已有其他版本，请先问我再替换。
 3. 检查插件是否启用，以及对话输入框的工具栏里是否出现「文件批注」。
    如需重启，请提醒我先保存工作。无法检查界面时，请告诉我如何自行确认。
@@ -49,7 +51,7 @@
 
 ### 手动安装
 
-1. 使用匹配版本的 Harness。打开「插件 → 添加插件」，输入本仓库的 GitHub 地址。首次试用建议用独立配置和非敏感样本。
+1. 使用匹配版本的 Harness。打开「插件 → 添加插件」，输入 `https://github.com/sophie007w/dsh-file-annotations`。首次试用建议用独立配置和非敏感样本。
 2. 确认插件来源与版本，按 Harness 提示完成安装和重启。也可下载代码压缩包并解压，添加包含 package.json 的本地目录。
 3. 在对话输入框工具栏找到「文件批注」。停用或移除请使用 Harness 插件管理。
 

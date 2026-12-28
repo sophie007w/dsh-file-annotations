@@ -3,7 +3,7 @@ async function fileBytes(s){
   guard(s)
   const r=await s.ctx.remote.workspaceFiles.readBytes(s.id,{path:s.absolutePath},{},s.controller.signal)
   guard(s)
-  if(!r.ok||!r.value.eof||r.value.version!==s.version||r.value.absolutePath!==s.absolutePath)
+  if(!r.ok||!r.value.eof||r.value.version!==s.version||!samePath(r.value.absolutePath,s.absolutePath))
     throw Error("文件无法完整读取，或版本已更改")
   return r.value.data
 }
