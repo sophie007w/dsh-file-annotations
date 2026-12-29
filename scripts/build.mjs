@@ -3,7 +3,7 @@ const read = path => readFileSync(new URL("../"+path,import.meta.url),"utf8")
 const script = ["logic","bridge","sources","history","selection","office","media","html","panel","dock","integration"].map(name =>
   read("src/"+name+".js").replace(/^export /gm,"")
 ).join("\n")
-const code = `window.__ModuleLoader__.load({id:"dsh-file-annotations",factory:require=>{
+const code = `window.__ModuleLoader__.load({id:"dsh-deepnote",factory:require=>{
 "use strict"
 const React = require("react")
 const styles = ${JSON.stringify(read("src/panel.css"))}

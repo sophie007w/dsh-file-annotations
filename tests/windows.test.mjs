@@ -32,7 +32,7 @@ function fixture(cwd,stat){
   const window={__ModuleLoader__:{load({factory}){api=factory(()=>({}))}}}
   const client=readFileSync(new URL("../client.js",import.meta.url),"utf8")
   assert.ok(client.includes("return {apply,inject:"))
-  runInNewContext(client.replace("return {apply,inject:","views.add(s);return {home,version,resolveQuote,fileBytes,registerFile,apply,inject:"),
+  runInNewContext(client.replace("return {apply,inject:","views.add(s);return {home,bindPreview,fresh,version,resolveQuote,fileBytes,registerFile,apply,inject:"),
     {window,document,s,setTimeout:()=>{},crypto,TextEncoder})
   const click=async title=>{
     const button=buttons.find(b=>b.title===title)
@@ -104,4 +104,40 @@ test("Windows 交付、原始附件和 Office 读取都保留来源检查",async
   assert.equal(await api.fileBytes(s),"doc")
   s.absolutePath="C:\\其他\\原稿.docx"
   await assert.rejects(api.fileBytes(s))
+})
+
+function wordCard(path,url=resource("demo",path)){
+  const f=fixture("D:\\项目")
+  Object.assign(f.s,{absolutePath:path,file:relative(f.s.cwd,path),url,schedule(){},
+    root:{dataset:{textpreviewUrl:url},querySelector:()=>null}})
+  return f
+}
+test("Windows 原生卡片直接打开 Word，未经插件目录也能引用选区",async()=>{
+  for(const path of ["D:\\项目\\子目录\\周报 #2.docx","d:/项目/子目录/周报 #2.docx"]){
+    const url=resource("demo",path).replace("/D:/","/"+path[0]+":/")
+    const {s,api,requests}=wordCard(path,url)
+    const selection={kind:"text",text:"本周进展",loc:"预览第 1 页 · 第 1–4 字"}
+    const ready=api.bindPreview(s)
+    assert.throws(()=>api.fresh(s,selection),/正在核对文件版本/)
+    await ready
+    const n=api.fresh(s,selection)
+    assert.deepEqual(requests,["D:\\项目\\子目录\\周报 #2.docx"])
+    assert.equal(n.file,"子目录/周报 #2.docx")
+    assert.equal(n.version,"v")
+    assert.equal(n.text,selection.text)
+    assert.equal(n.loc,selection.loc)
+    for(const [marker,reason] of [["[data-textpreview-changed]",/原文件已变化/],["[data-textpreview-meta-failed]",/未能读取文件信息/]]){
+      s.root.querySelector=q=>q===marker
+      assert.throws(()=>api.fresh(s,selection),reason)
+    }
+  }
+})
+test("原生卡片会话、文件或预览地址不匹配时，禁止引用",async()=>{
+  const path="D:\\项目\\周报.docx"
+  for(const url of [resource("other",path),resource("demo",path+"x"),resource("demo",path)+"?extra"]){
+    const {s,api,requests}=wordCard(path,url)
+    await assert.rejects(api.bindPreview(s),/来源不符/)
+    assert.equal(requests.length,0)
+    assert.equal(s.version,undefined)
+  }
 })

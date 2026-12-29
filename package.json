@@ -1,20 +1,26 @@
 {
-  "name": "dsh-file-annotations",
-  "version": "0.1.0-alpha.5",
-  "description": "文件批注 · 在预览中选取内容、直接引用到对话并从历史消息定位原文",
+  "name": "dsh-deepnote",
+  "version": "0.1.0",
+  "description": "DeepNote · 文件批注 · 在预览中选取内容、直接引用到对话并从历史消息定位原文",
   "type": "module",
-  "private": true,
-  "keywords": ["dsh-plugin","deepseek-harness","annotation"],
+  "license": "UNLICENSED",
+  "icon": "./assets/icon.png",
+  "homepage": "https://github.com/sophie007w/dsh-file-annotations#readme",
+  "bugs": {"url":"https://github.com/sophie007w/dsh-file-annotations/issues"},
+  "publishConfig": {"registry":"https://registry.npmjs.org/","access":"public"},
+  "keywords": ["dsh-plugin","deepseek-harness","deepnote","annotation","文件批注"],
   "repository": {"type":"git","url":"git+https://github.com/sophie007w/dsh-file-annotations.git"},
   "engines": { "dsh": "0.4.0-rc.1" },
   "main": "./index.js",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/icon.png",
     "./package.json": "./package.json",
     "./cordis.patch.yml": "./cordis.patch.yml"
   },
-  "files": ["index.js","src/logic.js","src/bridge.js","client.js","cordis.patch.yml","使用说明.md"],
+  "files": ["index.js","src/logic.js","src/bridge.js","client.js","cordis.patch.yml","使用说明.md","locale/*.json","assets/icon.png"],
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs"

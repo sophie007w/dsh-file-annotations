@@ -3,7 +3,7 @@ const types=/\.(md|markdown|docx|pdf|pptx|xlsx|html?)$/i
 function sameFile(n,s){return n.file===s.file&&(n.upload||"")===(s.upload||"")}
 async function lookup(s,key){
   if(!active(s))throw Error("对话已切换")
-  const r=await s.ctx.remote.annotationFiles.resolve(s.id,key,s.controller.signal)
+  const r=await s.ctx.remote.deepNoteFiles.resolve(s.id,key,s.controller.signal)
   if(!active(s)||!r.ok)throw Error("未能读取本对话文件，请重新打开会话")
   const data=JSON.parse(r.value)
   if(data.error)throw Error(data.error)

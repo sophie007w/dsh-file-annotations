@@ -149,7 +149,7 @@ async function preview(s){
   if(input.draftRev!==s.live.current.input.draftRev)warnings.append(node("p","","输入内容已变化，请重新预览"))
 }
 function home(s,tab=s.root?"one":"files",dir=".") {
-  const el=panel(s,"文件批注")
+  const el=panel(s,"DeepNote · 文件批注")
   const nav=row()
   for(const [key,title] of [["files","工作目录"],["history","对话文件"],["all","本次引用"],["one","当前文件"],["preview","引用预览"]]){
     if(key==="one"&&!s.root)continue

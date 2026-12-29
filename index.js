@@ -70,7 +70,7 @@ export function apply(ctx){
       catch{return JSON.stringify({error:"文件不存在、已损坏、超出限制或无法访问"})}
     }
   }
-  service.typertRemote=Object.freeze({service,serviceKey:"annotationFiles",namespace:"annotationFiles"})
-  ctx.provide("annotationFiles",service)
+  service.typertRemote=Object.freeze({service,serviceKey:"deepNoteFiles",namespace:"deepNoteFiles"})
+  ctx.provide("deepNoteFiles",service)
   ctx.typert.register({package:api.package,face:"host",schemas:[],invocations:api.descriptors,model:{services:[],events:[],objects:[]}})
 }

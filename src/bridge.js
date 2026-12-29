@@ -1,5 +1,5 @@
 export function bridge(){
-  const pkg="dsh-file-annotations", name="annotationFiles"
+  const pkg="dsh-deepnote", name="deepNoteFiles"
   const string=(symbol,max)=>({mode:"strict",typeSymbol:symbol,jsonSchema:{type:"string",maxLength:max},
     create:()=>({parse:v=>{if(typeof v!=="string"||v.length>max||v.includes("\0"))throw Error("invalid");return v}})})
   const parameters=[

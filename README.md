@@ -1,4 +1,6 @@
-# 文件批注 · DeepSeek Harness
+# <img src="assets/icon.png" width="40" alt=""> DeepNote · 文件批注
+
+适用于 DeepSeek Harness 的社区插件。
 
 **在右侧选原文、写批注，在左侧一次发给 AI。** 每条引用都带上文件名、位置、原文或选区信息和你的问题。插件不改动原文件。
 
@@ -25,40 +27,47 @@
 
 以上为 Harness 实机截图，使用示例文档和本地模拟历史消息。
 
-**社区测试版 0.1.0-alpha.5**　适配 DeepSeek Harness **0.4.0-rc.1**。已修复 Windows 工作目录中点击文件误报「无法访问」的问题。macOS 已实测，Windows 已通过路径模拟测试，尚待真机复核。其他 Harness 版本可能无法加载。
+**DeepNote 0.1.0**　适配 DeepSeek Harness **0.4.0-rc.1**。macOS 已实测。Windows 盘符和中文路径已通过模拟测试，尚待真机复核。其他 Harness 版本可能无法加载。
 
-## 安装
+## 安装与升级
 
-**从旧版更新**　如果 Windows 上能看到文件列表，点击后却提示「无法访问，请检查文件和权限」，请更新至 [v0.1.0-alpha.5](https://github.com/sophie007w/dsh-file-annotations/releases/tag/v0.1.0-alpha.5)。先保存未发送内容，再通过插件管理更新并重启 Harness。可复制下方提示词让 Agent 协助更新，无需扩大文件访问权限。
+在「插件 → 添加插件」输入 `https://github.com/sophie007w/dsh-file-annotations`，或从 [GitHub 正式版](https://github.com/sophie007w/dsh-file-annotations/releases/tag/v0.1.0) 下载源码压缩包，解压后在「添加插件」中选择含 package.json 的文件夹。如需内置升级，请先确认 [npm 上的 dsh-deepnote](https://www.npmjs.com/package/dsh-deepnote) 已上架且指向本仓库，再通过 npm 安装。当 Harness 检测到更高且兼容的正式版本时，「已安装」列表会显示蓝点。点开 **DeepNote · 文件批注**，核对目标版本，点击「升级到…」并确认，按提示重启。已经是最新版时不会显示升级按钮。
+
+**从旧版迁移一次**　如果安装的是 sophie007w 发布的 `dsh-file-annotations` 测试版，请先保存未发送的内容，先确认能取得新版，再核对来源，在插件管理中移除旧插件，按上面的方法添加 DeepNote。原文件和已发消息不需要迁移。旧引用能否定位取决于原会话、原件版本和位置记录。不要同时启用新旧插件。npm 上的 `dsh-file-annotations` 属于另一位作者。
+
+**Windows 用户**　alpha.4 及更早版本在打开工作目录文件或从对话卡片直接打开 Word 时，可能误报无权访问或文件有变化。请按上面的步骤更新，无需管理员权限。
 
 ### 复制给 Agent 安装
 
 点击下方代码框右上角的复制按钮，把整段话发给能操作你电脑的 Agent。
 
 ```text
-请帮我在当前使用的 DeepSeek Harness 中安装「文件批注」插件。
-请使用这个版本 https://github.com/sophie007w/dsh-file-annotations/releases/tag/v0.1.0-alpha.5
+请帮我在当前使用的 DeepSeek Harness 中安装或升级「DeepNote · 文件批注」。
+官方项目地址为 https://github.com/sophie007w/dsh-file-annotations
+npm 包名是 dsh-deepnote。不要安装 npm 上的 dsh-file-annotations。
 
-1. 先检查 Harness 版本和当前配置。插件 v0.1.0-alpha.5 适配 Harness 0.4.0-rc.1。
-   如果版本不匹配或无法确认当前配置，请先问我，不要自动升级或切换配置。
-2. 通过 Harness 的插件管理功能安装仓库中的 v0.1.0-alpha.5 版本。
-   如果已安装同一版本，直接验证即可。如果已有其他版本，请先问我再替换。
-3. 检查插件是否启用，以及对话输入框的工具栏里是否出现「文件批注」。
-   如需重启，请提醒我先保存工作。无法检查界面时，请告诉我如何自行确认。
-4. 用中文告诉我安装结果，并教我如何选中一段原文、写批注并引用到对话框。
-   不要修改我的文档，也不要替我发送消息。
+1. 核对当前配置、Harness 版本和 npm 包的仓库归属。0.1.0 适配 Harness 0.4.0-rc.1。
+   若 npm 尚未上架，请改用上述 GitHub 仓库的 v0.1.0 源码安装，说明此方式后续须手动升级。
+   如果来源或兼容性无法确认，请停下告诉我原因，不要自动升级 Harness。
+2. 已通过 npm 安装 dsh-deepnote 时，检查兼容的正式版并使用原生升级功能。
+   如果已有本项目旧版或通过 GitHub、本地安装，请先提醒我保存未发送内容，
+   确认新版可用，经我确认后再移除旧版并安装新版。其他作者的插件不要动。
+3. npm 已上架时，首次安装请在「插件 → 添加插件」使用 npm 包 dsh-deepnote。
+   如需重启请提醒我保存工作。无法操作当前客户端时给出具体步骤。
+4. 告诉我安装的版本，确认已启用且对话输入框工具栏有「文件批注」。
+   请不要修改我的文档或替我发送消息。
 ```
 
 ### 手动安装
 
-1. 使用匹配版本的 Harness。打开「插件 → 添加插件」，输入 `https://github.com/sophie007w/dsh-file-annotations`。首次试用建议用独立配置和非敏感样本。
-2. 确认插件来源与版本，按 Harness 提示完成安装和重启。也可下载代码压缩包并解压，添加包含 package.json 的本地目录。
-3. 在对话输入框工具栏找到「文件批注」。停用或移除请使用 Harness 插件管理。
+1. 确认 npm 已上架后，打开「插件 → 添加插件」，输入 `dsh-deepnote@0.1.0`，核对来源后安装。版本刚发布时，镜像可能稍晚同步。
+2. 按 Harness 提示重启。在插件页确认名称和版本，在对话输入框工具栏找到「文件批注」。
+3. 若通过 GitHub 仓库、解压文件夹或压缩包安装，不能依靠上述 npm 蓝点升级。要切换安装来源，请先保存工作，核对并移除本项目旧版。
 
-命令行可使用指定的测试配置。下面的命令安装到独立的 `demo` 配置。已知可信提交时，建议在仓库名后加 `#` 和完整提交号。
+命令行用户可使用单独的测试配置。
 
 ```sh
-dsh plugin --profile demo add github:sophie007w/dsh-file-annotations
+dsh plugin --profile demo add dsh-deepnote@0.1.0
 ```
 
 ## 使用

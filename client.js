@@ -1,4 +1,4 @@
-window.__ModuleLoader__.load({id:"dsh-file-annotations",factory:require=>{
+window.__ModuleLoader__.load({id:"dsh-deepnote",factory:require=>{
 "use strict"
 const React = require("react")
 const styles = ".dfa-panel,.dfa-offer,.dfa-toast,.dfa-tip,.dfa-entry,.dfa-pin{\n  font:13px/1.55 -apple-system,BlinkMacSystemFont,\"PingFang SC\",sans-serif;\n  color:#242622;\n}\n.dfa-panel,.dfa-offer,.dfa-toast,.dfa-tip{\n  position:fixed;z-index:100012;background:#fff;border:1px solid #e6e6e2;\n  box-shadow:0 8px 32px #1721231c,0 2px 6px #1721230d;border-radius:16px;\n}\n.dfa-panel{top:82px;right:18px;padding:16px;display:flex;flex-direction:column;gap:12px;\n  width:min(398px,calc(100vw - 36px));max-height:calc(100vh - 108px);overflow:auto;box-sizing:border-box}\n.dfa-panel *{box-sizing:border-box}\n.dfa-panel p,.dfa-panel pre,.dfa-panel blockquote{margin:0}\n.dfa-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.dfa-title{font-size:16px;flex:1}\n.dfa-button,.dfa-entry{border:0;border-radius:8px;background:#f4f5f3;color:#30332e;\n  padding:6px 10px;cursor:pointer;font:inherit;line-height:1.45;overflow-wrap:anywhere}\n.dfa-entry{font-size:12px;padding:4px 8px;white-space:nowrap;flex-shrink:0}\n.dfa-button:hover,.dfa-entry:hover{background:#e9ebe6}\n.dfa-button:disabled{opacity:.45;cursor:default}\n.dfa-primary,.dfa-active{background:#232822;color:white}\n.dfa-primary:hover,.dfa-active:hover{background:#454a44}\n.dfa-close{background:none;font-size:20px;padding:0 8px}\n.dfa-danger{color:#9f382b;background:#fff4ef;margin-right:auto}\n.dfa-path{font-size:12px;color:#62655e;overflow-wrap:anywhere;flex:1}\n.dfa-list{display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:46px}\n.dfa-list>*{flex-shrink:0}\n.dfa-file{background:#fafaf9;text-align:left;line-height:2}\n.dfa-muted,.dfa-warn{color:#6b7066;font-size:12px;overflow-wrap:anywhere}\n.dfa-warn{color:#99570a}\n.dfa-card{border-bottom:1px solid #ecece8;padding:10px 0;display:grid;gap:8px}\n.dfa-snippet,.dfa-quote{white-space:pre-wrap;border-left:3px solid #ebc54a;background:#fff9df;\n  border-radius:4px;padding:8px 10px;max-height:126px;overflow:auto;overflow-wrap:anywhere;font:inherit}\n.dfa-full{max-height:55vh}\n.dfa-comment{white-space:pre-wrap;overflow-wrap:anywhere}\n.dfa-image{object-fit:contain;max-height:190px;max-width:100%}\n.dfa-input,.dfa-search{border:1px solid #dcded8;border-radius:10px;background:white;color:#252825;\n  font:inherit;resize:vertical;padding:10px;width:100%;min-height:42px}\n.dfa-input{height:96px}\n.dfa-input:focus,.dfa-search:focus{outline:2px solid #8b9784}\n.dfa-offer{padding:5px;border-radius:12px}\n.dfa-toast,.dfa-tip{bottom:75px;left:50%;transform:translateX(-50%);background:#292c28;color:white;\n  padding:9px 16px;pointer-events:none;z-index:100015;max-width:80vw;overflow-wrap:anywhere}\n.dfa-layer,.dfa-cover{position:fixed;inset:0;pointer-events:none;z-index:100010}\n.dfa-highlight,.dfa-pin,.dfa-box{position:fixed;pointer-events:none}\n.dfa-highlight{background:#f9d22c55;border-radius:2px}\n.dfa-box{border:1.5px solid #efb114;background:#f9d22c24;box-sizing:border-box}\n.dfa-pin{pointer-events:auto;background:#ffdf70;color:#4b3710;border-radius:50%;min-width:21px;height:21px;\n  padding:0 4px;font-weight:600;box-shadow:0 1px 4px #1b180e26}\n.dfa-pin:hover{background:#ffcc25}\n.dfa-cover{inset:auto;pointer-events:auto;cursor:crosshair;touch-action:none;user-select:none;z-index:100011}\n@media(max-width:720px){.dfa-panel{top:auto;right:8px;bottom:10px;width:calc(100vw - 16px);max-height:60vh}}\n.dfa-word{user-select:text;white-space:pre-wrap}\n.dfa-element:hover,.dfa-selected{outline:2px solid #5b7d60;outline-offset:-2px}\n.dfa-element .dfa-snippet{max-height:62px}\n.dfa-panel:focus-within{overscroll-behavior:contain}\n[data-message-attachments] > span[title]{cursor:pointer}\n.dfa-grid{border-collapse:separate;border-spacing:0;font-size:12px;line-height:1.6;width:max-content;min-width:100%}\n.dfa-grid th,.dfa-grid td{border-right:1px solid #dedfd6;border-bottom:1px solid #dedfd6;padding:5px 9px;max-width:230px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff7cc}\n.dfa-grid th{background:#f0f1ee;position:sticky;top:0}\n.dfa-grid th:first-child{left:0}\n.dfa-grid tr:first-child th:first-child{z-index:1}\n.dfa-history{display:inline-flex;flex-direction:column;vertical-align:middle;max-width:100%;gap:3px;background:rgba(128,128,128,.075);color:inherit;text-align:left;border:0;border-left:3px solid #e7b933;border-radius:5px 11px 11px 5px;padding:8px 12px;margin:3px 2px;cursor:pointer;font:inherit;white-space:normal;overflow-wrap:anywhere}\n.dfa-history:hover{background:rgba(210,162,20,.13)}\n.dfa-history-source{font-size:12px;font-weight:600}\n.dfa-history-excerpt{font-size:12px;opacity:.72;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.dfa-history-comment{white-space:pre-wrap}\n.dfa-flash{background:#ffcf3570;outline:2px solid #eead05}\n[data-dfa-quote] [data-quote-preview-text] > span:last-child{display:none}\n[data-dfa-quote] [data-quote-preview-text]{cursor:pointer}\n.dfa-element-pair{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px}\n.dfa-element-pair>.dfa-button:last-child{font-size:11px}\n.dfa-panel button:focus-visible,.dfa-history:focus-visible{outline:2px solid #5275cb;outline-offset:-2px}\n.dfa-panel .dfa-list {max-height:58vh}\n"
@@ -196,7 +196,7 @@ function historyMatch(text,from){
 }
 
 function bridge(){
-  const pkg="dsh-file-annotations", name="annotationFiles"
+  const pkg="dsh-deepnote", name="deepNoteFiles"
   const string=(symbol,max)=>({mode:"strict",typeSymbol:symbol,jsonSchema:{type:"string",maxLength:max},
     create:()=>({parse:v=>{if(typeof v!=="string"||v.length>max||v.includes("\0"))throw Error("invalid");return v}})})
   const parameters=[
@@ -213,7 +213,7 @@ const types=/\.(md|markdown|docx|pdf|pptx|xlsx|html?)$/i
 function sameFile(n,s){return n.file===s.file&&(n.upload||"")===(s.upload||"")}
 async function lookup(s,key){
   if(!active(s))throw Error("对话已切换")
-  const r=await s.ctx.remote.annotationFiles.resolve(s.id,key,s.controller.signal)
+  const r=await s.ctx.remote.deepNoteFiles.resolve(s.id,key,s.controller.signal)
   if(!active(s)||!r.ok)throw Error("未能读取本对话文件，请重新打开会话")
   const data=JSON.parse(r.value)
   if(data.error)throw Error(data.error)
@@ -1017,7 +1017,7 @@ async function preview(s){
   if(input.draftRev!==s.live.current.input.draftRev)warnings.append(node("p","","输入内容已变化，请重新预览"))
 }
 function home(s,tab=s.root?"one":"files",dir=".") {
-  const el=panel(s,"文件批注")
+  const el=panel(s,"DeepNote · 文件批注")
   const nav=row()
   for(const [key,title] of [["files","工作目录"],["history","对话文件"],["all","本次引用"],["one","当前文件"],["preview","引用预览"]]){
     if(key==="one"&&!s.root)continue
@@ -1263,7 +1263,11 @@ function active(s) {
 }
 function guard(s) {
   if (!active(s)||!s.cwd) throw Error("请回到原来的对话再操作")
-  if(s.root&&(!s.file||changed(s)))throw Error("文件有变化或无法确认来源，请重新打开后核对")
+  if(!s.root)return
+  if(s.root.querySelector("[data-textpreview-changed]"))throw Error("原文件已变化，请刷新预览后重新选择")
+  if(s.root.querySelector("[data-textpreview-meta-failed]"))throw Error("Harness 未能读取文件信息，请刷新预览后重试")
+  if(s.issue)throw Error(s.issue)
+  if(!s.file)throw Error("正在核对文件来源，请稍候再试")
 }
 async function version(s,file) {
   guard(s)
@@ -1304,7 +1308,7 @@ async function check(s,n) {
 }
 function fresh(s,selection) {
   guard(s)
-  if (!s.version) throw Error("尚未确认文件版本，请重新打开")
+  if (!s.version) throw Error("正在核对文件版本，请稍候再试")
   return {...selection,origin:s.origin,upload:s.upload,message:s.message,slot:s.slot,turn:s.turn,id:crypto.randomUUID(),file:s.file,version:s.version,comment:""}
 }
 
@@ -1351,6 +1355,20 @@ async function jump(s,n,historical=false) {
   notify(s,"未能定位，请核对文件版本和预览页")
 }
 
+async function bindPreview(s) {
+  const expected=resource(s.id,s.absolutePath)
+  // Native file cards may retain a lowercase Windows drive letter.
+  const normalized=s.url.replace(/^(dsh-resource:\/\/file\/session\/[^/]+\/)([a-z]):\//,(_,prefix,drive)=>prefix+drive.toUpperCase()+":/")
+  if(normalized!==expected)throw Error("预览地址与文件来源不符，请从「文件批注」重新打开")
+  if(!s.file)await restoreSource(s,s.absolutePath)
+  if(s.upload){
+    const verified=await verifyAttachment(s,s)
+    if(!samePath(s.absolutePath,verified.path))throw Error("请重新打开此附件")
+    s.version=verified.version
+  }else s.version=await version(s,s.file)
+  s.schedule()
+}
+
 function watch(s) {
   let frame
   s.schedule=()=>{if(!frame&&!s.controller.signal.aborted)frame=requestAnimationFrame(()=>{frame=0;draw(s)})}
@@ -1381,27 +1399,24 @@ function watch(s) {
   for(const event of ["transitionrun","transitionend","animationstart","animationend"])window.addEventListener(event,e=>{
     if(e.target?.contains?.(s.body)||s.body.contains(e.target))track()
   },opts)
-  s.body.addEventListener("mouseup",()=>requestAnimationFrame(()=>{
+  s.body.addEventListener("mouseup",()=>requestAnimationFrame(async()=>{
     if(!active(s)||popup?.editing)return
     try{
       const picked=captureText(s.body)
-      if(picked)offer(s,fresh(s,picked),getSelection().getRangeAt(0).getBoundingClientRect())
-      else if(popup?.offer)dismiss()
+      if(!picked){if(popup?.offer)dismiss();return}
+      const range=getSelection().getRangeAt(0)
+      if(!s.version&&s.ready){
+        await s.ready
+        const sel=getSelection()
+        if(!active(s)||popup?.editing||!sel?.rangeCount||sel.getRangeAt(0)!==range)return
+      }
+      offer(s,fresh(s,picked),range.getBoundingClientRect())
     }catch(err){notify(s,err.message)}
   }),opts)
   function bind(){
     if(s.controller.signal.aborted)return
     if(!active(s)){setTimeout(bind,400);return}
-    ;(async()=>{
-      if(!s.file)await restoreSource(s,s.absolutePath)
-      if(s.url!==resource(s.id,s.absolutePath))throw Error("文件来源不匹配")
-      if(s.upload){
-        const verified=await verifyAttachment(s,s)
-        if(!samePath(s.absolutePath,verified.path))throw Error("请重新打开此附件")
-        s.version=verified.version
-      }else s.version=await version(s,s.file)
-      s.schedule()
-    })().catch(err=>{s.issue=err.message})
+    s.ready=bindPreview(s).catch(err=>{s.issue=err.message})
   }
   bind()
   return ()=>{observer.disconnect();resize.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(followFrame)}
@@ -1409,7 +1424,7 @@ function watch(s) {
 
 async function apply(ctx) {
   await ctx.remote.$mount(bridge())
-  ctx.inject(["slots","sidebarRight","remote","remote:workspaceFiles","remote:annotationFiles","sessions","conversation","uiConversation"],mount)
+  ctx.inject(["slots","sidebarRight","remote","remote:workspaceFiles","remote:deepNoteFiles","sessions","conversation","uiConversation"],mount)
 }
 function mount(ctx) {
   registerHistory(ctx)
@@ -1445,7 +1460,7 @@ function mount(ctx) {
         stop=watch(s)
       }
       if(!root){linkQuotes(s);linkHistory(s)}
-      btn.onclick=()=>{try{guard(s);if(s.issue)throw Error(s.issue);home(s)}catch(err){notify(s,err.message)}}
+      btn.onclick=()=>{try{guard(s);home(s)}catch(err){notify(s,err.message)}}
       if(cwd)refresh(s)
       return ()=>{
         if(s.live.current.removed)unfinished.delete(s.key)
@@ -1457,10 +1472,10 @@ function mount(ctx) {
     React.useLayoutEffect(()=>{
       if(!p.absolutePath)for(const s of views)if(s.live===live)s.sync?.()
     },[input.attachmentIds,input.phase])
-    return React.createElement("button",{type:"button",className:"dfa-entry",ref:button,title:"文件批注", "data-dfa":p.absolutePath?"doc":"chat"},p.absolutePath?"批注":"文件批注")
+    return React.createElement("button",{type:"button",className:"dfa-entry",ref:button,title:"DeepNote · 文件批注", "data-dfa":p.absolutePath?"doc":"chat"},p.absolutePath?"批注":"文件批注")
   }
   for(const name of ["conversation.input.left","sidebar.right.tab.document.actions"]){
-    ctx.slots.inject(name,()=>ctx.slots.register({name,id:"dsh-file-annotations"},Entry))
+    ctx.slots.inject(name,()=>ctx.slots.register({name,id:"dsh-deepnote"},Entry))
   }
 }
 
