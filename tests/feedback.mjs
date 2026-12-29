@@ -40,8 +40,34 @@ export async function feedback(p,shot){
   await offer.waitFor({timeout:3000})
   await p.keyboard.press("Alt+Enter")
   await offer.locator("button:focus").waitFor({timeout:3000})
-  await p.mouse.click(16,560)
+  // A known blank target avoids accidentally hitting a real control at high DPI.
+  await p.evaluate(()=>{
+    const blank=document.createElement("div")
+    blank.id="test-blank"
+    blank.style="position:fixed;top:50%;left:0;width:20px;height:20px;z-index:200000"
+    document.body.append(blank)
+  })
+  await p.locator("#test-blank").click()
+  await p.locator("[data-dfa=doc]:focus").waitFor({timeout:2000})
+  await p.locator("#test-blank").evaluate(el=>el.remove())
   assert.equal(await offer.count(),0)
+  for(const target of ["escape","input"]){
+    await para.evaluate(el=>{
+      const r=new Range();r.selectNodeContents(el)
+      const sel=getSelection();sel.removeAllRanges();sel.addRange(r)
+    })
+    await p.keyboard.press("Alt+Enter")
+    await offer.locator("button:focus").waitFor({timeout:3000})
+    if(target==="escape"){
+      await p.keyboard.press("Escape")
+      await p.locator("[data-dfa=doc]:focus").waitFor({timeout:2000})
+    }else{
+      await p.locator("[data-composer-input]:visible").first().click()
+      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())))
+      assert.ok(await p.locator("[data-composer-input]:focus-within").count())
+    }
+    assert.equal(await offer.count(),0)
+  }
   console.log("PASS three tabs, keyboard selection, quote confirmation, outside dismissal")
   for(const [file,date] of [["format.xlsx","1902-09-26"],["mac.xlsx","1906-09-27"],["shared.xlsx","1902-09-26"]]){
     await openNative(p,file)
@@ -55,6 +81,24 @@ export async function feedback(p,shot){
     assert.equal(v,[file==="shared.xlsx"?"目标金额":"1,000.75 USD","1001 days",date+" 18:00","18:00","1000.75"].join("\t"))
     assert.match(await panel.innerText(),/E1 的格式未还原/)
     if(file==="shared.xlsx")await shot()
+    if(file==="format.xlsx"){
+      await click("引用到对话")
+      const chip=chips.filter({hasText:file}).first()
+      await chip.waitFor()
+      assert.doesNotMatch(await chip.textContent(),/格式未还原/)
+      await chip.click()
+      await panel.locator("textarea").last().fill("请核对这笔金额")
+      await click("更新批注")
+      await chat.click();await click("引用预览")
+      const warning=panel.locator(".dfa-warn")
+      await warning.filter({hasText:/#2 · format.xlsx .*E1 的格式未还原/}).waitFor({timeout:4000})
+      assert.doesNotMatch(await panel.locator(".dfa-full").innerText(),/格式未还原/)
+      await p.keyboard.press("Escape")
+      await chip.hover();await chip.locator("button").first().click()
+      await chat.click();await click("引用预览")
+      assert.doesNotMatch(await panel.innerText(),/格式未还原/)
+      console.log("PASS Excel preview warning after edit, omitted from quote, removed with quote")
+    }
     await p.keyboard.press("Escape")
     console.log("PASS",file)
   }

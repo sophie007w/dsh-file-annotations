@@ -1,4 +1,33 @@
 // Inspect only the selected workbook or document. No macros, links or formulas are executed.
+// Keep quick reads silent. Closing or replacing the view invalidates a pending result.
+let stopReading
+async function readOffice(s,message,read){
+  guard(s)
+  stopReading?.()
+  const signal=s.controller.signal
+  let status
+  const timer=setTimeout(()=>{
+    if(!active(s))return
+    status=node("div","dfa-toast dfa-reading",message)
+    status.role="status"
+    document.body.append(status)
+  },180)
+  const stop=()=>{
+    clearTimeout(timer)
+    status?.remove()
+    signal.removeEventListener("abort",stop)
+    if(stopReading===stop)stopReading=null
+  }
+  stopReading=stop
+  signal.addEventListener("abort",stop,{once:true})
+  try{
+    const item=await read()
+    if(stopReading===stop&&active(s))return item
+  }catch(err){
+    if(stopReading===stop&&active(s))throw err
+  }finally{stop()}
+}
+
 async function fileBytes(s){
   guard(s)
   const r=await s.ctx.remote.workspaceFiles.readBytes(s.id,{path:s.absolutePath},{},s.controller.signal)
@@ -125,6 +154,12 @@ function valueOfCell(cell,shared,formats,date1904,unparsed){
   unparsed.add(cell.getAttribute("r"))
   return raw
 }
+export function cellWarning(n,withHeaders=n.includeHeaders){
+  const cells=[...(n.formatCells||[])]
+  if(withHeaders&&n.headerFormatCells)cells.push(...n.headerFormatCells)
+  if(!cells.length)return ""
+  return cells.slice(0,8).join("、")+(cells.length>8?" 等":"")+" 的格式未还原，读取时已保留原始值，请核对。"
+}
 async function spreadsheet(s,n){
   const xml=officeReader(await fileBytes(s))
   const wb=await xml("xl/workbook.xml"), rels=await xml("xl/_rels/workbook.xml.rels")
@@ -183,17 +218,19 @@ async function spreadsheet(s,n){
     lines.push(values.join("\t"))
   }
   if(skip.length)n.loc+=" · 已跳过 "+skip.join("、")
-  const headers=[]
+  const headers=[],headerIssues=new Set()
   function candidate(col,row){
     if(hiddenRows.has(row)||hiddenCols.some(([a,b])=>col>=a&&col<=b))return
     const key=columnName(col)+row,cell=cells.get(key)
     if(!cell||tags(cell,"f").length)return
-    const value=valueOfCell(cell,shared,formats,date1904,unparsed)
+    const value=valueOfCell(cell,shared,formats,date1904,headerIssues)
     if(value&&value.length<=120)headers.push(key+" "+value)
+    else headerIssues.delete(key)
   }
   if(y>1)for(let col=x;col<=u;col++)candidate(col,1)
   if(x>1)for(let row=y;row<=v;row++)candidate(1,row)
-  if(unparsed.size)n.formatWarning=[...unparsed].slice(0,8).join("、")+(unparsed.size>8?" 等":"")+" 的格式未还原，已保留原始值，请核对。"
+  n.formatCells=[...unparsed]
+  n.headerFormatCells=[...headerIssues]
   n.grid=grid
   n.headers=headers.join(" · ")
   n.text=lines.join("\n")
@@ -206,16 +243,15 @@ async function cellNote(s){
   const n=readCells(s.body),bounds=cellBounds(n.address)
   const count=(bounds.u-bounds.x+1)*(bounds.v-bounds.y+1)
   if(count>200)throw Error("本次选中 "+count+" 格，最多 200 格，请分批选择")
-  const current=popup
-  const item=await spreadsheet(s,n)
+  const item=await readOffice(s,"正在读取选中的单元格…",()=>spreadsheet(s,n))
+  if(!item)return
   delete item.grid
-  if(popup===current)edit(s,fresh(s,item))
+  edit(s,fresh(s,item))
 }
 
 async function originalWord(s){
-  const current=popup, xml=officeReader(await fileBytes(s))
-  const doc=await xml("word/document.xml")
-  if(current!==popup)return
+  const doc=await readOffice(s,"正在读取 Word 原文…",async()=>officeReader(await fileBytes(s))("word/document.xml"))
+  if(!doc)return
   const paragraphs=tags(doc,"p").map(p=>tags(p,"t")
     .filter(t=>{
       for(let e=t.parentElement;e;e=e.parentElement)if(["del","moveFrom"].includes(e.localName))return false
@@ -242,12 +278,12 @@ async function originalWord(s){
 }
 
 async function cellReview(s,n){
-  const current=popup
-  const live=await spreadsheet(s,{address:n.address,sheet:n.sheet,kind:"cells"})
-  if(current!==popup)return
+  const live=await readOffice(s,"正在从原表核对单元格…",()=>spreadsheet(s,{address:n.address,sheet:n.sheet,kind:"cells"}))
+  if(!live)return
   const el=panel(s,"定位到 "+n.sheet+" · "+n.address)
   el.append(node("div","dfa-muted","以下是从原文件重新读取的选区。工作表中的滚动位置保持不变。"))
-  if(live.formatWarning)el.append(node("p","dfa-warn",live.formatWarning))
+  const warning=cellWarning(live,false)
+  if(warning)el.append(node("p","dfa-warn",warning))
   const {x,y,u,v}=cellBounds(live.address)
   const box=node("div","dfa-list")
   const table=node("table","dfa-grid"),head=node("tr")

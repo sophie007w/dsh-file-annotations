@@ -76,6 +76,7 @@ async function jump(s,n,historical=false) {
     }
     if(n.kind==="word"){
       const list=await originalWord(v)
+      if(!list)return
       const item=list?.querySelector('[data-paragraph="'+n.paragraph+'"]')
       if(item&&item.textContent.includes(n.text)){item.scrollIntoView({block:"center"});item.classList.add("dfa-quote")}else notify(v,"未匹配原文段落")
       return
@@ -197,7 +198,11 @@ function mount(ctx) {
   const style=node("style","",styles)
   document.head.append(style)
   const keys=e=>{
-    if(!popup||e.isComposing)return
+    if(e.isComposing)return
+    if(!popup){
+      if(e.key==="Escape")stopReading?.()
+      return
+    }
     if(e.key==="Escape"){e.preventDefault();e.stopPropagation();dismiss();return}
     const {el,offer}=popup
     if(e.key!=="Tab"&&!(offer&&["ArrowLeft","ArrowRight"].includes(e.key)))return
@@ -211,7 +216,15 @@ function mount(ctx) {
     }
   }
   const outside=e=>{
-    if(popup&&!popup.saving&&!popup.el.contains(e.target))dismiss(false)
+    if(!popup){stopReading?.();return}
+    if(popup.saving||popup.el.contains(e.target))return
+    const back=popup.offer&&popup.el.contains(document.activeElement)&&popup.focusBack
+    dismiss(false)
+    // Let the browser focus the clicked control first. Only restore a lost keyboard focus.
+    if(back&&e.button===0)requestAnimationFrame(()=>{
+      if(!popup&&document.activeElement===document.body&&back.isConnected&&back.getClientRects().length)
+        back.focus({preventScroll:true})
+    })
   }
   window.addEventListener("keydown",keys,true)
   window.addEventListener("pointerdown",outside,true)

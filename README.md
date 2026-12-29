@@ -27,7 +27,13 @@
 
 以上为 Harness 实机截图，使用示例文档和本地模拟历史消息。
 
-**DeepNote 0.1.1**　适配 DeepSeek Harness **0.4.0-rc.1**。macOS 已实测。Windows 盘符和中文路径已通过模拟测试，尚待 Windows 桌面端实机复核。其他 Harness 版本可能无法加载。
+**DeepNote 0.1.2**　适配 DeepSeek Harness **0.4.0-rc.1**。其他 Harness 版本可能无法加载。0.1.1 已在 Windows 11 桌面验证安装和入口，主要交互在 Windows 网页端验证。新版的 Windows 桌面升级仍待复测。
+
+## 0.1.2 更新
+
+- 用 Alt / Option + Enter 调出工具栏，点击空白处后可继续用键盘操作。点进对话框就能直接输入。
+- Excel 格式无法还原时，「引用预览」会标出对应文件、工作表和单元格，方便发送前核对。提示只在本轮编辑时显示。
+- 读取 Excel 选区、重新定位表格或读取 Word 原文较慢时，会显示进度提示。
 
 ## 0.1.1 更新
 
@@ -89,14 +95,14 @@ npm 包名 dsh-deepnote，发布者 sophie007w。不要安装 npm 上的 dsh-fil
 
 ### 手动安装
 
-1. 打开「插件 → 添加插件」，输入 `dsh-deepnote`，核对来源后安装。如需指定本版，可输入 `dsh-deepnote@0.1.1`。
+1. 打开「插件 → 添加插件」，输入 `dsh-deepnote`，核对来源后安装。如需指定本版，可输入 `dsh-deepnote@0.1.2`。
 2. 按 Harness 提示重启。在插件页确认名称和版本，在对话输入框工具栏找到「文件批注」。
-3. 也可从 [GitHub 正式版](https://github.com/sophie007w/dsh-file-annotations/releases/tag/v0.1.1) 下载源码压缩包，解压后选择含 package.json 的文件夹。此方式需要手动更新。
+3. 也可从 [GitHub 正式版](https://github.com/sophie007w/dsh-file-annotations/releases/latest) 下载源码压缩包，解压后选择含 package.json 的文件夹。此方式需要手动更新。
 
 命令行用户可使用单独的测试配置。
 
 ```sh
-dsh plugin --profile demo add dsh-deepnote@0.1.1
+dsh plugin --profile demo add dsh-deepnote@0.1.2
 ```
 
 ## 使用

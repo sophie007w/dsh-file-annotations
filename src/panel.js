@@ -18,6 +18,7 @@ function button(text,action,cls=""){
 function row(...items){const el=node("div","dfa-row");el.append(...items);return el}
 function dismiss(restore=true){
   const old=popup
+  stopReading?.()
   popup=null
   old?.el.remove()
   if(restore&&old?.focusBack?.isConnected)old.focusBack.focus({preventScroll:true})
@@ -103,7 +104,8 @@ function edit(s,item) {
     cells.placeholder="请粘贴选中范围的可见值，不要包含隐藏行或公式"
     cells.value=n.text
     cells.oninput=()=>{n.text=cells.value;pending.set(n.id,n)}
-    if(n.formatWarning)el.append(node("div","dfa-warn",n.formatWarning))
+    const warning=cellWarning(n,true)
+    if(warning)el.append(node("div","dfa-warn",warning))
     el.append(node("div","dfa-muted","已读取所选单元格。请核对显示格式，必要时可在下方修正。"),cells)
     if(n.formulas){
       const box=node("input");box.type="checkbox";box.checked=!!n.includeFormula
@@ -144,6 +146,7 @@ async function preview(s){
   const warnings=node("div","dfa-warn")
   const list=node("div","dfa-list")
   const info=node("p","dfa-muted","当前输入框 · "+input.attachmentIds.length+" 个附件")
+  warnings.setAttribute("aria-live","polite")
   el.append(info,warnings,list,button("返回编辑",dismiss))
   list.append(node("pre","dfa-quote dfa-full",input.draft||"输入框为空"))
   const files=s.ctx.conversation.resolveDraftAttachments?.(input.attachmentIds)||[]
@@ -158,6 +161,10 @@ async function preview(s){
   refresh(s)
   for(const n of s.notes||[]){
     if(!el.isConnected)return
+    if(n.kind==="cells"){
+      const text=cellWarning(n)
+      if(text)warnings.append(node("p","","#"+n.no+" · "+n.file.split("/").pop()+" · "+n.sheet+"　"+text))
+    }
     if(n.withImage&&!n.ids?.some(id=>input.attachmentIds.includes(id)))
       warnings.append(node("p","","#"+n.no+" 未确认配图，请在输入框核对"))
     try{if(n.version)await check(s,n);else await resolveQuote(s,n)}
