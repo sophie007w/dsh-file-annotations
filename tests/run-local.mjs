@@ -7,6 +7,7 @@ import {history} from "./history.mjs"
 import {matrix} from "./matrix.mjs"
 import {p0} from "./p0.mjs"
 import {pictures} from "./pictures.mjs"
+import {feedback} from "./feedback.mjs"
 const require=createRequire(import.meta.url)
 const {chromium}=require("playwright")
 const url=readFileSync("server.log","utf8").match(/http:\/\/127\.0\.0\.1:\d+[^\s]*/)?.[0]
@@ -24,7 +25,7 @@ try{
   if(await proceed.isVisible())await proceed.click()
   await p.waitForTimeout(400)
   if(await p.getByText("开始使用",{exact:true}).isVisible())await p.keyboard.press("Escape")
-  const suite={flow,p0,pictures,history,edge,matrix}[process.argv[2]||"flow"]
-  if(!suite)throw Error("请选择 flow、p0、pictures、edge、history 或 matrix")
+  const suite={flow,p0,pictures,history,edge,matrix,feedback}[process.argv[2]||"flow"]
+  if(!suite)throw Error("请选择 flow、p0、pictures、edge、history、feedback 或 matrix")
   await suite(p,()=>p.screenshot({path:"evidence.png"}))
 }finally{await browser.close()}

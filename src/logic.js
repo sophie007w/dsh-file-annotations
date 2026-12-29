@@ -97,7 +97,7 @@ export function coordinates(n){
     case "region":return "框选 "+[n.page,...n.rect.map(x=>Math.round(x*100000))].join(":")
     case "word":return "段落 "+(n.paragraph+1)
     case "cells":return "表格 "+n.address
-    case "area":return "网页区域"
+    case "area":return "网页区域"+(n.rect?" "+n.rect.map(x=>Math.round(x*100000)).join(":"):"")
     case "element":return "网页元素"
     default:throw Error("无法识别批注类型")
   }
@@ -143,6 +143,12 @@ function unpackPosition(n,code){
     if(at<1||at>31)return false
     n.sheet=n.loc.slice(0,at)
     return true
+  }
+  if(/^网页区域 \d{1,6}(:\d{1,6}){3}$/.test(code)){
+    if(!/\.html?$/i.test(n.file))return false
+    n.kind="area";n.rect=code.slice(5).split(":").map(x=>Number(x)/100000)
+    const [x,y,u,v]=n.rect
+    return x<u&&y<v&&u<=1&&v<=1
   }
   if(code==="网页区域"||code==="网页元素"){n.kind=code==="网页区域"?"area":"element";return true}
   return false

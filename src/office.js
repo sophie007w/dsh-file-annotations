@@ -23,10 +23,13 @@ function officeReader(bytes){
     entries.set(name,at)
     at+=46+u16(at+28)+u16(at+30)+u16(at+32)
   }
-  return async (name,optional=false)=>{
+  return async (name,optional=false,wanted)=>{
     const p=entries.get(name)
     if(p==null&&optional)return null
-    if(p==null||u16(p+8)&1||u32(p+24)>6*1024*1024)throw Error("内容过大、加密或缺失")
+    if(p==null)throw Error("缺少文档内容 · "+name)
+    if(u16(p+8)&1)throw Error("无法批注加密文档")
+    const limit=wanted?24:6
+    if(u32(p+24)>limit*1024*1024)throw Error(name+" 解压后 "+(u32(p+24)/1048576).toFixed(1)+" MiB，超过 "+limit+" MiB，请拆分文件后再试")
     const header=u32(p+42), length=u32(p+20), expected=u32(p+24)
     const start=header+30+u16(header+26)+u16(header+28)
     if(u32(header)!==0x04034b50||start+length>bytes.length)throw Error("压缩数据不完整")
@@ -48,10 +51,48 @@ function officeReader(bytes){
     }else if(u16(p+10)!==0||raw.length!==expected)throw Error("无法解压")
     const source=utf.decode(raw)
     if(/<!DOCTYPE|<!ENTITY/i.test(source))throw Error("不支持外部定义")
-    const xml=new DOMParser().parseFromString(source,"application/xml")
-    if(xml.querySelector("parsererror"))throw Error("无法解析文件")
-    return xml
+    return wanted?sharedValues(source,wanted):parseOfficeXml(source)
   }
+}
+function parseOfficeXml(source){
+  const xml=new DOMParser().parseFromString(source,"application/xml")
+  if(xml.querySelector("parsererror"))throw Error("无法解析文件")
+  return xml
+}
+// The string table belongs to the whole workbook. Avoid creating one huge DOM.
+// Parse complete groups of entries with the original namespace declarations.
+async function sharedValues(source,wanted){
+  const values=new Map()
+  const collect=(xml,start)=>{
+    let index=start
+    for(const el of xml.documentElement.children){
+      if(el.localName==="extLst")continue
+      if(el.localName!=="si")throw Error("无法核对共享文本顺序")
+      if(wanted.has(index))values.set(index,words(el))
+      index++
+    }
+    return index
+  }
+  if(source.length<=1024*1024)collect(parseOfficeXml(source),0)
+  else{
+    const root=/^\s*(?:<\?xml[^>]*>\s*)?(<((?:[\w.-]+:)?sst)\b[^>]*>)/.exec(source)
+    if(!root||source.includes("<!"))throw Error("大型共享文本格式不支持，请拆分工作簿")
+    const endTag="</"+root[2]+">"
+    const end=source.lastIndexOf(endTag)
+    if(end<0||source.slice(end+endTag.length).trim())throw Error("共享文本不完整")
+    const boundary=/<\/(?:[\w.-]+:)?si\s*>/g
+    let pos=root[0].length,index=0
+    while(pos<end&&values.size<wanted.size){
+      boundary.lastIndex=pos+256*1024
+      const next=boundary.exec(source)?boundary.lastIndex:end
+      if(next-pos>2*1024*1024)throw Error("单条共享文本过大，无法核对内容")
+      index=collect(parseOfficeXml(root[1]+source.slice(pos,next)+endTag),index)
+      pos=next
+      if(values.size<wanted.size)await new Promise(resolve=>setTimeout(resolve,0))
+    }
+  }
+  if(values.size!==wanted.size)throw Error("工作簿缺少选区对应的共享文本，请核对原件")
+  return values
 }
 const tags=(el,tag)=>Array.from(el?.getElementsByTagNameNS("*",tag)||[])
 const words=el=>tags(el,"t").map(t=>t.textContent).join("")
@@ -70,18 +111,18 @@ export function cellBounds(range){
   if(pair.length>2||u>16384||v>1048576||x>u||y>v)throw Error("请重选连续范围")
   return {x,y,u,v}
 }
-function valueOfCell(cell,shared,formats){
+function valueOfCell(cell,shared,formats,date1904,unparsed){
   const raw=tags(cell,"v")[0]?.textContent, type=cell.getAttribute("t")
   if(type==="inlineStr")return words(cell)
   if(raw==null||raw==="")return tags(cell,"f").length?"[未保存计算结果]":""
-  if(type==="s")return shared[+raw]??""
+  if(type==="s")return shared.get(+raw)
   if(type==="b")return raw==="1"?"TRUE":"FALSE"
   if(type&&type!=="n")return raw
-  const format=formats[+cell.getAttribute("s")]||""
-  if(/^0+$/.test(format))return raw.padStart(format.length,"0")
-  if(/^0(\.0+)?%$/.test(format))return (Number(raw)*100).toFixed(format.includes(".")?format.length-3:0)+"%"
-  if(/[dmy]/i.test(format)&&Number.isFinite(+raw)&&+raw>=61&&+raw<2958466)
-    return new Date((+raw-25569)*86400000).toISOString().slice(0,10)
+  const style=cell.getAttribute("s")
+  const code=formats[+style]??(style==null&&!formats.length?"General":null)
+  const value=excelText(raw,code,date1904)
+  if(value!==undefined)return value
+  unparsed.add(cell.getAttribute("r"))
   return raw
 }
 async function spreadsheet(s,n){
@@ -93,11 +134,11 @@ async function spreadsheet(s,n){
   const link=tags(rels,"Relationship").find(r=>r.getAttribute("Id")===rid)?.getAttribute("Target")
   if(!link||! /^(\/?xl\/)?worksheets\/[^/]+\.xml$/.test(link))throw Error("无法识别工作表")
   const sheet=await xml("xl/"+link.replace(/^\/?xl\//,""))
-  const shared=tags(await xml("xl/sharedStrings.xml",true),"si").map(words)
+  const date1904=["1","true"].includes(tags(wb,"workbookPr")[0]?.getAttribute("date1904"))
+  const unparsed=new Set()
   const styles=await xml("xl/styles.xml",true)
-  const fmt={9:"0%",10:"0.00%",14:"yyyy-mm-dd",15:"dd-mmm-yy",16:"dd-mmm",17:"mmm-yy",22:"yyyy-mm-dd"}
-  for(const el of tags(styles,"numFmt"))fmt[el.getAttribute("numFmtId")]=el.getAttribute("formatCode")
-  const formats=tags(tags(styles,"cellXfs")[0],"xf").map(f=>fmt[f.getAttribute("numFmtId")])
+  const fmt=new Map(tags(styles,"numFmt").map(el=>[el.getAttribute("numFmtId"),el.getAttribute("formatCode")]))
+  const formats=tags(tags(styles,"cellXfs")[0],"xf").map(f=>excelFormat(f.getAttribute("numFmtId")||"0",fmt))
   let range=cellBounds(n.address)
   const merged=tags(sheet,"mergeCell").map(m=>m.getAttribute("ref"))
   for(const ref of merged){
@@ -115,6 +156,19 @@ async function spreadsheet(s,n){
   const hiddenRows=new Set(tags(sheet,"row").filter(hidden).map(el=>+el.getAttribute("r")))
   const hiddenCols=tags(sheet,"col").filter(hidden).map(c=>[+c.getAttribute("min"),+c.getAttribute("max")])
   const cells=new Map(tags(sheet,"c").map(c=>[c.getAttribute("r"),c]))
+  const wanted=new Set()
+  for(let row=y;row<=v;row++)for(let col=x;col<=u;col++){
+    for(const [c,r] of [[col,row],[col,1],[1,row]]){
+      if(hiddenRows.has(r)||hiddenCols.some(([a,b])=>c>=a&&c<=b))continue
+      const cell=cells.get(columnName(c)+r)
+      if(cell?.getAttribute("t")!=="s"||((c!==col||r!==row)&&tags(cell,"f").length))continue
+      const index=tags(cell,"v")[0]?.textContent
+      if(!/^\d{1,9}$/.test(index))throw Error("共享文本编号无效")
+      wanted.add(+index)
+    }
+  }
+  const shared=wanted.size?await xml("xl/sharedStrings.xml",false,wanted):new Map()
+  guard(s)
   const skip=[],formulas=[],lines=[],grid=[]
   for(let row=y;row<=v;row++){
     const values=[]
@@ -123,7 +177,7 @@ async function spreadsheet(s,n){
       if(hiddenRows.has(row)||hiddenCols.some(([a,b])=>col>=a&&col<=b)){skip.push(key);values.push("[隐藏]");continue}
       const f=tags(cell,"f")[0]?.textContent
       if(f)formulas.push(key+"　"+(/[\[\]\\:"']|https?|hyperlink|external/i.test(f.replace(/\$?[A-Z]{1,3}\$?\d+:\$?[A-Z]{1,3}\$?\d+/gi,""))?"[已隐藏可能含外部信息的公式]":"="+f))
-      values.push(cell?valueOfCell(cell,shared,formats):"")
+      values.push(cell?valueOfCell(cell,shared,formats,date1904,unparsed):"")
     }
     grid.push(values)
     lines.push(values.join("\t"))
@@ -134,11 +188,12 @@ async function spreadsheet(s,n){
     if(hiddenRows.has(row)||hiddenCols.some(([a,b])=>col>=a&&col<=b))return
     const key=columnName(col)+row,cell=cells.get(key)
     if(!cell||tags(cell,"f").length)return
-    const value=valueOfCell(cell,shared,formats)
+    const value=valueOfCell(cell,shared,formats,date1904,unparsed)
     if(value&&value.length<=120)headers.push(key+" "+value)
   }
   if(y>1)for(let col=x;col<=u;col++)candidate(col,1)
   if(x>1)for(let row=y;row<=v;row++)candidate(1,row)
+  if(unparsed.size)n.formatWarning=[...unparsed].slice(0,8).join("、")+(unparsed.size>8?" 等":"")+" 的格式未还原，已保留原始值，请核对。"
   n.grid=grid
   n.headers=headers.join(" · ")
   n.text=lines.join("\n")
@@ -192,6 +247,7 @@ async function cellReview(s,n){
   if(current!==popup)return
   const el=panel(s,"定位到 "+n.sheet+" · "+n.address)
   el.append(node("div","dfa-muted","以下是从原文件重新读取的选区。工作表中的滚动位置保持不变。"))
+  if(live.formatWarning)el.append(node("p","dfa-warn",live.formatWarning))
   const {x,y,u,v}=cellBounds(live.address)
   const box=node("div","dfa-list")
   const table=node("table","dfa-grid"),head=node("tr")

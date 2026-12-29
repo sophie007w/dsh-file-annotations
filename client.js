@@ -1,7 +1,7 @@
 window.__ModuleLoader__.load({id:"dsh-deepnote",factory:require=>{
 "use strict"
 const React = require("react")
-const styles = ".dfa-panel,.dfa-offer,.dfa-toast,.dfa-tip,.dfa-entry,.dfa-pin{\n  font:13px/1.55 -apple-system,BlinkMacSystemFont,\"PingFang SC\",sans-serif;\n  color:#242622;\n}\n.dfa-panel,.dfa-offer,.dfa-toast,.dfa-tip{\n  position:fixed;z-index:100012;background:#fff;border:1px solid #e6e6e2;\n  box-shadow:0 8px 32px #1721231c,0 2px 6px #1721230d;border-radius:16px;\n}\n.dfa-panel{top:82px;right:18px;padding:16px;display:flex;flex-direction:column;gap:12px;\n  width:min(398px,calc(100vw - 36px));max-height:calc(100vh - 108px);overflow:auto;box-sizing:border-box}\n.dfa-panel *{box-sizing:border-box}\n.dfa-panel p,.dfa-panel pre,.dfa-panel blockquote{margin:0}\n.dfa-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.dfa-title{font-size:16px;flex:1}\n.dfa-button,.dfa-entry{border:0;border-radius:8px;background:#f4f5f3;color:#30332e;\n  padding:6px 10px;cursor:pointer;font:inherit;line-height:1.45;overflow-wrap:anywhere}\n.dfa-entry{font-size:12px;padding:4px 8px;white-space:nowrap;flex-shrink:0}\n.dfa-button:hover,.dfa-entry:hover{background:#e9ebe6}\n.dfa-button:disabled{opacity:.45;cursor:default}\n.dfa-primary,.dfa-active{background:#232822;color:white}\n.dfa-primary:hover,.dfa-active:hover{background:#454a44}\n.dfa-close{background:none;font-size:20px;padding:0 8px}\n.dfa-danger{color:#9f382b;background:#fff4ef;margin-right:auto}\n.dfa-path{font-size:12px;color:#62655e;overflow-wrap:anywhere;flex:1}\n.dfa-list{display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:46px}\n.dfa-list>*{flex-shrink:0}\n.dfa-file{background:#fafaf9;text-align:left;line-height:2}\n.dfa-muted,.dfa-warn{color:#6b7066;font-size:12px;overflow-wrap:anywhere}\n.dfa-warn{color:#99570a}\n.dfa-card{border-bottom:1px solid #ecece8;padding:10px 0;display:grid;gap:8px}\n.dfa-snippet,.dfa-quote{white-space:pre-wrap;border-left:3px solid #ebc54a;background:#fff9df;\n  border-radius:4px;padding:8px 10px;max-height:126px;overflow:auto;overflow-wrap:anywhere;font:inherit}\n.dfa-full{max-height:55vh}\n.dfa-comment{white-space:pre-wrap;overflow-wrap:anywhere}\n.dfa-image{object-fit:contain;max-height:190px;max-width:100%}\n.dfa-input,.dfa-search{border:1px solid #dcded8;border-radius:10px;background:white;color:#252825;\n  font:inherit;resize:vertical;padding:10px;width:100%;min-height:42px}\n.dfa-input{height:96px}\n.dfa-input:focus,.dfa-search:focus{outline:2px solid #8b9784}\n.dfa-offer{padding:5px;border-radius:12px}\n.dfa-toast,.dfa-tip{bottom:75px;left:50%;transform:translateX(-50%);background:#292c28;color:white;\n  padding:9px 16px;pointer-events:none;z-index:100015;max-width:80vw;overflow-wrap:anywhere}\n.dfa-layer,.dfa-cover{position:fixed;inset:0;pointer-events:none;z-index:100010}\n.dfa-highlight,.dfa-pin,.dfa-box{position:fixed;pointer-events:none}\n.dfa-highlight{background:#f9d22c55;border-radius:2px}\n.dfa-box{border:1.5px solid #efb114;background:#f9d22c24;box-sizing:border-box}\n.dfa-pin{pointer-events:auto;background:#ffdf70;color:#4b3710;border-radius:50%;min-width:21px;height:21px;\n  padding:0 4px;font-weight:600;box-shadow:0 1px 4px #1b180e26}\n.dfa-pin:hover{background:#ffcc25}\n.dfa-cover{inset:auto;pointer-events:auto;cursor:crosshair;touch-action:none;user-select:none;z-index:100011}\n@media(max-width:720px){.dfa-panel{top:auto;right:8px;bottom:10px;width:calc(100vw - 16px);max-height:60vh}}\n.dfa-word{user-select:text;white-space:pre-wrap}\n.dfa-element:hover,.dfa-selected{outline:2px solid #5b7d60;outline-offset:-2px}\n.dfa-element .dfa-snippet{max-height:62px}\n.dfa-panel:focus-within{overscroll-behavior:contain}\n[data-message-attachments] > span[title]{cursor:pointer}\n.dfa-grid{border-collapse:separate;border-spacing:0;font-size:12px;line-height:1.6;width:max-content;min-width:100%}\n.dfa-grid th,.dfa-grid td{border-right:1px solid #dedfd6;border-bottom:1px solid #dedfd6;padding:5px 9px;max-width:230px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff7cc}\n.dfa-grid th{background:#f0f1ee;position:sticky;top:0}\n.dfa-grid th:first-child{left:0}\n.dfa-grid tr:first-child th:first-child{z-index:1}\n.dfa-history{display:inline-flex;flex-direction:column;vertical-align:middle;max-width:100%;gap:3px;background:rgba(128,128,128,.075);color:inherit;text-align:left;border:0;border-left:3px solid #e7b933;border-radius:5px 11px 11px 5px;padding:8px 12px;margin:3px 2px;cursor:pointer;font:inherit;white-space:normal;overflow-wrap:anywhere}\n.dfa-history:hover{background:rgba(210,162,20,.13)}\n.dfa-history-source{font-size:12px;font-weight:600}\n.dfa-history-excerpt{font-size:12px;opacity:.72;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.dfa-history-comment{white-space:pre-wrap}\n.dfa-flash{background:#ffcf3570;outline:2px solid #eead05}\n[data-dfa-quote] [data-quote-preview-text] > span:last-child{display:none}\n[data-dfa-quote] [data-quote-preview-text]{cursor:pointer}\n.dfa-element-pair{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px}\n.dfa-element-pair>.dfa-button:last-child{font-size:11px}\n.dfa-panel button:focus-visible,.dfa-history:focus-visible{outline:2px solid #5275cb;outline-offset:-2px}\n.dfa-panel .dfa-list {max-height:58vh}\n"
+const styles = ".dfa-panel,.dfa-offer,.dfa-toast,.dfa-tip,.dfa-entry,.dfa-pin{\n  font:var(--dsh-content-font-size,13px)/1.55 -apple-system,BlinkMacSystemFont,\"PingFang SC\",sans-serif;\n  color:#242622;\n}\n.dfa-panel,.dfa-offer,.dfa-toast,.dfa-tip{\n  position:fixed;z-index:100012;background:#fff;border:1px solid #e6e6e2;\n  box-shadow:0 8px 32px #1721231c,0 2px 6px #1721230d;border-radius:16px;\n}\n.dfa-panel{top:82px;right:18px;padding:16px;display:flex;flex-direction:column;gap:12px;\n  width:min(398px,calc(100vw - 36px));max-height:calc(100vh - 108px);overflow:auto;box-sizing:border-box}\n.dfa-panel *{box-sizing:border-box}\n.dfa-panel p,.dfa-panel pre,.dfa-panel blockquote{margin:0}\n.dfa-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\n.dfa-title{font-size:16px;flex:1}\n.dfa-button,.dfa-entry{border:0;border-radius:8px;background:#f4f5f3;color:#30332e;\n  padding:6px 10px;cursor:pointer;font:inherit;line-height:1.45;overflow-wrap:anywhere}\n.dfa-entry{font-size:12px;padding:4px 8px;white-space:nowrap;flex-shrink:0}\n.dfa-button:hover,.dfa-entry:hover{background:#e9ebe6}\n.dfa-button:disabled{opacity:.45;cursor:default}\n.dfa-primary,.dfa-active{background:#232822;color:white}\n.dfa-primary:hover,.dfa-active:hover{background:#454a44}\n.dfa-close{background:none;font-size:20px;padding:0 8px}\n.dfa-danger{color:#9f382b;background:#fff4ef;margin-right:auto}\n.dfa-path{font-size:12px;color:#62655e;overflow-wrap:anywhere;flex:1}\n.dfa-list{display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:46px}\n.dfa-list>*{flex-shrink:0}\n.dfa-file{background:#fafaf9;text-align:left;line-height:2}\n.dfa-muted,.dfa-warn{color:#6b7066;font-size:12px;overflow-wrap:anywhere}\n.dfa-warn{color:#99570a}\n.dfa-card{border-bottom:1px solid #ecece8;padding:10px 0;display:grid;gap:8px}\n.dfa-snippet,.dfa-quote{white-space:pre-wrap;border-left:3px solid #ebc54a;background:#fff9df;\n  border-radius:4px;padding:8px 10px;max-height:126px;overflow:auto;overflow-wrap:anywhere;font:inherit}\n.dfa-full{max-height:55vh}\n.dfa-comment{white-space:pre-wrap;overflow-wrap:anywhere}\n.dfa-image{object-fit:contain;max-height:190px;max-width:100%}\n.dfa-picker{max-width:100%;font:inherit;padding:6px;border-radius:8px}\n.dfa-input{border:1px solid #dcded8;border-radius:10px;background:white;color:#252825;\n  font:inherit;resize:vertical;padding:10px;width:100%;min-height:42px}\n.dfa-input{height:96px}\n.dfa-input:focus{outline:2px solid #8b9784}\n.dfa-offer{padding:5px;border-radius:12px}\n.dfa-toast,.dfa-tip{bottom:75px;left:50%;transform:translateX(-50%);background:#292c28;color:white;\n  padding:9px 16px;pointer-events:none;z-index:100015;max-width:80vw;overflow-wrap:anywhere}\n.dfa-layer,.dfa-cover{position:fixed;inset:0;pointer-events:none;z-index:100010}\n.dfa-highlight,.dfa-pin,.dfa-box{position:fixed;pointer-events:none}\n.dfa-highlight{background:#f9d22c55;border-radius:2px}\n.dfa-box{border:1.5px solid #efb114;background:#f9d22c24;box-sizing:border-box}\n.dfa-pin{pointer-events:auto;background:#ffdf70;color:#4b3710;border-radius:50%;min-width:21px;height:21px;\n  padding:0 4px;font-weight:600;box-shadow:0 1px 4px #1b180e26}\n.dfa-pin:hover{background:#ffcc25}\n.dfa-cover{inset:auto;pointer-events:auto;cursor:crosshair;touch-action:none;user-select:none;z-index:100011}\n@media(max-width:720px){.dfa-panel{top:auto;right:8px;bottom:10px;width:calc(100vw - 16px);max-height:60vh}}\n.dfa-word{user-select:text;white-space:pre-wrap}\n.dfa-element:hover,.dfa-selected{outline:2px solid #5b7d60;outline-offset:-2px}\n.dfa-element .dfa-snippet{max-height:62px}\n.dfa-panel:focus-within{overscroll-behavior:contain}\n[data-message-attachments] > span[title]{cursor:pointer}\n.dfa-grid{border-collapse:separate;border-spacing:0;font-size:12px;line-height:1.6;width:max-content;min-width:100%}\n.dfa-grid th,.dfa-grid td{border-right:1px solid #dedfd6;border-bottom:1px solid #dedfd6;padding:5px 9px;max-width:230px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff7cc}\n.dfa-grid th{background:#f0f1ee;position:sticky;top:0}\n.dfa-grid th:first-child{left:0}\n.dfa-grid tr:first-child th:first-child{z-index:1}\n.dfa-history{display:inline-flex;flex-direction:column;vertical-align:middle;max-width:100%;gap:3px;background:rgba(128,128,128,.075);color:inherit;text-align:left;border:0;border-left:3px solid #e7b933;border-radius:5px 11px 11px 5px;padding:8px 12px;margin:3px 2px;cursor:pointer;font:inherit;white-space:normal;overflow-wrap:anywhere}\n.dfa-history:hover{background:rgba(210,162,20,.13)}\n.dfa-history-source{font-size:12px;font-weight:600}\n.dfa-history-excerpt{font-size:12px;opacity:.72;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.dfa-history-comment{white-space:pre-wrap}\n.dfa-flash{background:#ffcf3570;outline:2px solid #eead05}\n[data-dfa-quote] [data-quote-preview-text] > span:last-child{display:none}\n[data-dfa-quote] [data-quote-preview-text]{cursor:pointer}\n.dfa-element-pair{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px}\n.dfa-element-pair>.dfa-button:last-child{font-size:11px}\n.dfa-panel button:focus-visible,.dfa-history:focus-visible{outline:2px solid #5275cb;outline-offset:-2px}\n.dfa-panel .dfa-list {max-height:58vh}\n\n.dfa-offer button:focus-visible{outline:2px solid #78a4ff;outline-offset:1px}\n:root[style*=\"color-scheme: dark\"]{\n  .dfa-panel,.dfa-offer{background:#232529;color:#f0f1f3;border-color:#40444a;box-shadow:0 8px 32px #0006}\n  .dfa-button:not(.dfa-pin),.dfa-entry,.dfa-grid th{background:#34373c;color:#f3f4f6}\n  .dfa-button:not(.dfa-pin):hover,.dfa-entry:hover{background:#464c53}\n  .dfa-button:is(.dfa-primary,.dfa-active){background:#dce7ff;color:#17243d}\n  .dfa-button:is(.dfa-primary,.dfa-active):hover{background:#bcd3ff}\n  .dfa-input{background:#191b1f;color:#f4f4f5;border-color:#555b64}\n  .dfa-path,.dfa-muted{color:#bbc2ce}\n  .dfa-warn{color:#ffbe78}\n  .dfa-snippet,.dfa-quote,.dfa-grid td{background:#453c24;color:#fff4ce}\n  .dfa-grid td,.dfa-grid th,.dfa-card{border-color:#515357}\n  .dfa-toast,.dfa-tip{background:#e7eaf1;color:#1e232a}\n}\n"
 // Harness returns native paths from stat/readBytes, but file addresses and
 // quoted workspace paths use '/'. Preserve the case of every file segment.
 const drivePath = path => /^[a-z]:[\\/]/i.test(path)
@@ -101,7 +101,7 @@ function coordinates(n){
     case "region":return "框选 "+[n.page,...n.rect.map(x=>Math.round(x*100000))].join(":")
     case "word":return "段落 "+(n.paragraph+1)
     case "cells":return "表格 "+n.address
-    case "area":return "网页区域"
+    case "area":return "网页区域"+(n.rect?" "+n.rect.map(x=>Math.round(x*100000)).join(":"):"")
     case "element":return "网页元素"
     default:throw Error("无法识别批注类型")
   }
@@ -147,6 +147,12 @@ function unpackPosition(n,code){
     if(at<1||at>31)return false
     n.sheet=n.loc.slice(0,at)
     return true
+  }
+  if(/^网页区域 \d{1,6}(:\d{1,6}){3}$/.test(code)){
+    if(!/\.html?$/i.test(n.file))return false
+    n.kind="area";n.rect=code.slice(5).split(":").map(x=>Number(x)/100000)
+    const [x,y,u,v]=n.rect
+    return x<u&&y<v&&u<=1&&v<=1
   }
   if(code==="网页区域"||code==="网页元素"){n.kind=code==="网页区域"?"area":"element";return true}
   return false
@@ -368,10 +374,12 @@ function textPart(box,range) {
     left:full.slice(Math.max(start-24,0),start),right:full.slice(end,end+24)}
 }
 
-function captureText(body) {
-  const sel=window.getSelection()
-  if (!sel?.rangeCount || sel.isCollapsed) return
-  const range=sel.getRangeAt(0)
+function captureText(body,range) {
+  if(!range){
+    const sel=window.getSelection()
+    if(!sel?.rangeCount||sel.isCollapsed)return
+    range=sel.getRangeAt(0)
+  }
   if (!body.contains(range.startContainer)||!body.contains(range.endContainer)) return
   const container=node=>(node.parentElement?.closest("[data-document-markdown],.textLayer"))
   const first=container(range.startContainer),last=container(range.endContainer)
@@ -425,7 +433,9 @@ function textRange(body,part) {
   if (!box) return
   const start=findText(box.textContent,part)
   if(start<0)return
-  const end=start+part.exact.length
+  return rangeIn(box,start,start+part.exact.length)
+}
+function rangeIn(box,start,end){
   const walker=document.createTreeWalker(box,NodeFilter.SHOW_TEXT)
   const range=document.createRange()
   let n,offset=0,started=false
@@ -461,8 +471,8 @@ function captureRegion(canvas,rect) {
 
 function rectangles(body,note) {
   if(note.kind==="text")return note.parts.flatMap(part=>Array.from(textRange(body,part)?.getClientRects()||[]))
-  if(note.kind==="region"){
-    const b=body.querySelector('[data-pdf-preview] [data-page-number="'+note.page+'"] canvas')?.getBoundingClientRect()
+  if(note.kind==="region"||note.kind==="area"&&note.rect){
+    const b=body.querySelector(note.kind==="area"?"iframe[data-html-preview]":'[data-pdf-preview] [data-page-number="'+note.page+'"] canvas')?.getBoundingClientRect()
     if (b) {
       const [x,y,u,v]=note.rect
       return [new DOMRect(b.left+b.width*x,b.top+b.height*y,(u-x)*b.width,(v-y)*b.height)]
@@ -471,11 +481,29 @@ function rectangles(body,note) {
   return []
 }
 
+// Allocate distinct visible slots in reading order, moving the entire tail up
+// when a cluster would overrun the bottom. Extra pins start a new column.
+function pinPositions(tops,top,bottom){
+  const slots=Math.max(1,Math.floor((bottom-top-24)/24)+1)
+  const sorted=tops.map((y,i)=>({y,i})).sort((a,b)=>a.y-b.y)
+  const result=[]
+  for(let start=0;start<sorted.length;start+=slots){
+    const column=sorted.slice(start,start+slots)
+    let next=top
+    column.forEach(({y,i},row)=>{
+      const last=bottom-24*(column.length-row)
+      const position=Math.max(next,Math.min(y,last))
+      result[i]={top:position,column:start/slots}
+      next=position+24
+    })
+  }
+  return result
+}
 function draw(s) {
   const {body,layer}=s
   layer.replaceChildren()
   if (!active(s)||!s.version||changed(s)) return
-  const clip=body.getBoundingClientRect(),occupied=[]
+  const clip=body.getBoundingClientRect(),pins=[]
   for (const note of [...(s.notes||[]),...(s.flash?[s.flash]:[])]) {
     if(note.version!==s.version||!sameFile(note,s))continue
     let top
@@ -483,21 +511,23 @@ function draw(s) {
       const x=Math.max(b.left,clip.left),y=Math.max(b.top,clip.top)
       const width=Math.min(b.right,clip.right)-x, height=Math.min(b.bottom,clip.bottom)-y
       if(width<=0||height<=0)continue
-      const mark=node("div",note.kind==="region"?"dfa-box":"dfa-highlight")
+      const mark=node("div",note.rect?"dfa-box":"dfa-highlight")
       Object.assign(mark.style,{left:x+"px",top:y+"px",width:width+"px",height:height+"px"})
       if(note===s.flash)mark.classList.add("dfa-flash")
       layer.append(mark)
       top??=y
     }
     if(top==null||note===s.flash)continue
-    while(occupied.some(y=>Math.abs(y-top)<23))top+=23
-    occupied.push(top)
     const pin=button(String(note.no),()=>edit(s,note),"dfa-pin")
     pin.title="批注 #"+note.no+" · "+note.loc
-    pin.style.top=Math.min(clip.bottom-24,top)+"px"
-    pin.style.left=(clip.right-30)+"px"
-    layer.append(pin)
+    pins.push({pin,top})
   }
+  const positions=pinPositions(pins.map(p=>p.top),clip.top,clip.bottom)
+  pins.forEach(({pin},i)=>{
+    pin.style.top=positions[i].top+"px"
+    pin.style.left=(clip.right-30-positions[i].column*32)+"px"
+    layer.append(pin)
+  })
 }
 
 function frameMode(s) {
@@ -537,6 +567,96 @@ function frameMode(s) {
   }
 }
 
+// Format only known patterns. An unrecognised code must never turn money into a date.
+const builtinFormats={
+  0:"General",1:"0",2:"0.00",3:"#,##0",4:"#,##0.00",9:"0%",10:"0.00%",
+  14:"yyyy-mm-dd",15:"dd-mmm-yy",16:"dd-mmm",17:"mmm-yy",
+  18:"h:mm AM/PM",19:"h:mm:ss AM/PM",20:"h:mm",21:"h:mm:ss",
+  22:"yyyy-mm-dd h:mm",45:"mm:ss",46:"[h]:mm:ss",49:"@"
+}
+function excelFormat(id,custom){
+  return custom.get(id)??builtinFormats[id]??null
+}
+
+function splitFormats(code){
+  const sections=[""]
+  let quoted=false
+  for(let i=0;i<code.length;i++){
+    const c=code[i]
+    if(c==='"')quoted=!quoted
+    if(!quoted&&c===";"){sections.push("");continue}
+    sections[sections.length-1]+=c
+    if(!quoted&&c==="\\"&&i+1<code.length)sections[sections.length-1]+=code[++i]
+  }
+  return quoted||sections.length>4?[]:sections
+}
+
+function dateText(num,pattern,date1904){
+  if(num<0||num>=2958466)return
+  const duration=/^\[h\]:mm(:ss)?$/i.test(pattern)
+  const clock=duration||/^(?:hh?:mm(?::ss)?(?: AM\/PM)?|mm:ss)$/i.test(pattern)
+  const calendar=/^(?:yyyy[-/.]mm?[-/.]dd?|mm?[-/.]dd?[-/.](?:yyyy|yy)|dd?[-/.]mm?[-/.](?:yyyy|yy)|dd-mmm(?:-yy)?|mmm-yy|yyyy"年"mm?"月"dd?"日")(?: hh?:mm(?::ss)?(?: AM\/PM)?)?$/i.test(pattern)
+  if(!clock&&!calendar)return
+  const time=/[:]/.test(pattern)
+  const seconds=time?Math.round(num*86400):0
+  const day=time?Math.floor(seconds/86400):Math.floor(num)
+  // Excel preserves the fictitious 1900-02-29 at serial 60.
+  if(!date1904&&calendar&&day===0)return
+  const leap=!date1904&&day===60
+  const date=new Date((day-(date1904?24107:day<60?25568:25569))*86400000)
+  const year=date.getUTCFullYear(), month=date.getUTCMonth()+1, d=leap?29:date.getUTCDate()
+  if(calendar&&year>9999)return
+  const hour=Math.floor(seconds/3600)%24,min=Math.floor(seconds/60)%60
+  const h=/AM\/PM/i.test(pattern)?hour%12||12:hour
+  const pad=n=>String(n).padStart(2,"0")
+  const names="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")
+  return pattern.replace(/"([^"]*)"|AM\/PM|\[h\]|yyyy|yy|mmm|mm?|dd?|hh?|ss/gi,(token,literal,i)=>{
+    if(literal!==undefined)return literal
+    const minute=clock||pattern.slice(0,i).endsWith(":")
+    switch(token.toLowerCase()){
+      case "yyyy":return year
+      case "yy":return pad(year%100)
+      case "mmm":return names[month-1]
+      case "m":return minute?min:month
+      case "mm":return pad(minute?min:month)
+      case "dd":return pad(d)
+      case "d":return d
+      case "[h]":return Math.floor(seconds/3600)
+      case "h":return h
+      case "hh":return pad(h)
+      case "ss":return pad(seconds%60)
+      case "am/pm":return hour<12?"AM":"PM"
+    }
+  })
+}
+
+// Return undefined when the caller should show the original value and a warning.
+function excelText(raw,code,date1904=false){
+  if(code==="General"||code==="@")return raw
+  if(!code||code.length>512||!raw.trim()||!Number.isFinite(+raw))return
+  const num=Number(raw),sections=splitFormats(code)
+  if(!sections.length||/\[[<>=]/.test(code))return
+  let pattern=sections[num===0&&sections.length>2?2:num<0&&sections.length>1?1:0]
+  pattern=pattern.replace(/^\[(?:black|blue|cyan|green|magenta|red|white|yellow|color\d+)\]/i,"")
+  const date=dateText(num,pattern,date1904)
+  if(date!==undefined)return date
+  // Strip quoted/escaped literals before inspecting the numeric placeholders.
+  const literals=[]
+  if(pattern.includes("\u0000"))return
+  const masked=pattern.replace(/"([^"]*)"|\\(.)|\[\$([^\]\-]+)(?:-[\da-f]+)?\]/gi,(_,q,e,c)=>{
+    literals.push(q??e??c);return "\u0000"
+  })
+  const match=/^([\u0000 $€¥￥£()+-]*)(#,##0|0{1,20})(?:\.(0{1,12}))?(%?)([\u0000 $€¥￥£()+-]*)$/.exec(masked)
+  if(!match)return
+  const [,prefix,whole,decimal="",percent,suffix]=match
+  const amount=Math.abs(num)*(percent?100:1)
+  if(!Number.isFinite(amount)||amount>=1e21||raw.split(/[eE]/)[0].replace(/\D/g,"").replace(/^0+/,"").length>15)return
+  const value=amount.toLocaleString("en-US",{useGrouping:whole.includes(","),
+    minimumIntegerDigits:whole.includes(",")?1:whole.length,
+    minimumFractionDigits:decimal.length,maximumFractionDigits:decimal.length})
+  return ((num<0&&sections.length===1?"-":"")+prefix+value+percent+suffix).replace(/\u0000/g,()=>literals.shift())
+}
+
 // Inspect only the selected workbook or document. No macros, links or formulas are executed.
 async function fileBytes(s){
   guard(s)
@@ -562,10 +682,13 @@ function officeReader(bytes){
     entries.set(name,at)
     at+=46+u16(at+28)+u16(at+30)+u16(at+32)
   }
-  return async (name,optional=false)=>{
+  return async (name,optional=false,wanted)=>{
     const p=entries.get(name)
     if(p==null&&optional)return null
-    if(p==null||u16(p+8)&1||u32(p+24)>6*1024*1024)throw Error("内容过大、加密或缺失")
+    if(p==null)throw Error("缺少文档内容 · "+name)
+    if(u16(p+8)&1)throw Error("无法批注加密文档")
+    const limit=wanted?24:6
+    if(u32(p+24)>limit*1024*1024)throw Error(name+" 解压后 "+(u32(p+24)/1048576).toFixed(1)+" MiB，超过 "+limit+" MiB，请拆分文件后再试")
     const header=u32(p+42), length=u32(p+20), expected=u32(p+24)
     const start=header+30+u16(header+26)+u16(header+28)
     if(u32(header)!==0x04034b50||start+length>bytes.length)throw Error("压缩数据不完整")
@@ -587,10 +710,48 @@ function officeReader(bytes){
     }else if(u16(p+10)!==0||raw.length!==expected)throw Error("无法解压")
     const source=utf.decode(raw)
     if(/<!DOCTYPE|<!ENTITY/i.test(source))throw Error("不支持外部定义")
-    const xml=new DOMParser().parseFromString(source,"application/xml")
-    if(xml.querySelector("parsererror"))throw Error("无法解析文件")
-    return xml
+    return wanted?sharedValues(source,wanted):parseOfficeXml(source)
   }
+}
+function parseOfficeXml(source){
+  const xml=new DOMParser().parseFromString(source,"application/xml")
+  if(xml.querySelector("parsererror"))throw Error("无法解析文件")
+  return xml
+}
+// The string table belongs to the whole workbook. Avoid creating one huge DOM.
+// Parse complete groups of entries with the original namespace declarations.
+async function sharedValues(source,wanted){
+  const values=new Map()
+  const collect=(xml,start)=>{
+    let index=start
+    for(const el of xml.documentElement.children){
+      if(el.localName==="extLst")continue
+      if(el.localName!=="si")throw Error("无法核对共享文本顺序")
+      if(wanted.has(index))values.set(index,words(el))
+      index++
+    }
+    return index
+  }
+  if(source.length<=1024*1024)collect(parseOfficeXml(source),0)
+  else{
+    const root=/^\s*(?:<\?xml[^>]*>\s*)?(<((?:[\w.-]+:)?sst)\b[^>]*>)/.exec(source)
+    if(!root||source.includes("<!"))throw Error("大型共享文本格式不支持，请拆分工作簿")
+    const endTag="</"+root[2]+">"
+    const end=source.lastIndexOf(endTag)
+    if(end<0||source.slice(end+endTag.length).trim())throw Error("共享文本不完整")
+    const boundary=/<\/(?:[\w.-]+:)?si\s*>/g
+    let pos=root[0].length,index=0
+    while(pos<end&&values.size<wanted.size){
+      boundary.lastIndex=pos+256*1024
+      const next=boundary.exec(source)?boundary.lastIndex:end
+      if(next-pos>2*1024*1024)throw Error("单条共享文本过大，无法核对内容")
+      index=collect(parseOfficeXml(root[1]+source.slice(pos,next)+endTag),index)
+      pos=next
+      if(values.size<wanted.size)await new Promise(resolve=>setTimeout(resolve,0))
+    }
+  }
+  if(values.size!==wanted.size)throw Error("工作簿缺少选区对应的共享文本，请核对原件")
+  return values
 }
 const tags=(el,tag)=>Array.from(el?.getElementsByTagNameNS("*",tag)||[])
 const words=el=>tags(el,"t").map(t=>t.textContent).join("")
@@ -609,18 +770,18 @@ function cellBounds(range){
   if(pair.length>2||u>16384||v>1048576||x>u||y>v)throw Error("请重选连续范围")
   return {x,y,u,v}
 }
-function valueOfCell(cell,shared,formats){
+function valueOfCell(cell,shared,formats,date1904,unparsed){
   const raw=tags(cell,"v")[0]?.textContent, type=cell.getAttribute("t")
   if(type==="inlineStr")return words(cell)
   if(raw==null||raw==="")return tags(cell,"f").length?"[未保存计算结果]":""
-  if(type==="s")return shared[+raw]??""
+  if(type==="s")return shared.get(+raw)
   if(type==="b")return raw==="1"?"TRUE":"FALSE"
   if(type&&type!=="n")return raw
-  const format=formats[+cell.getAttribute("s")]||""
-  if(/^0+$/.test(format))return raw.padStart(format.length,"0")
-  if(/^0(\.0+)?%$/.test(format))return (Number(raw)*100).toFixed(format.includes(".")?format.length-3:0)+"%"
-  if(/[dmy]/i.test(format)&&Number.isFinite(+raw)&&+raw>=61&&+raw<2958466)
-    return new Date((+raw-25569)*86400000).toISOString().slice(0,10)
+  const style=cell.getAttribute("s")
+  const code=formats[+style]??(style==null&&!formats.length?"General":null)
+  const value=excelText(raw,code,date1904)
+  if(value!==undefined)return value
+  unparsed.add(cell.getAttribute("r"))
   return raw
 }
 async function spreadsheet(s,n){
@@ -632,11 +793,11 @@ async function spreadsheet(s,n){
   const link=tags(rels,"Relationship").find(r=>r.getAttribute("Id")===rid)?.getAttribute("Target")
   if(!link||! /^(\/?xl\/)?worksheets\/[^/]+\.xml$/.test(link))throw Error("无法识别工作表")
   const sheet=await xml("xl/"+link.replace(/^\/?xl\//,""))
-  const shared=tags(await xml("xl/sharedStrings.xml",true),"si").map(words)
+  const date1904=["1","true"].includes(tags(wb,"workbookPr")[0]?.getAttribute("date1904"))
+  const unparsed=new Set()
   const styles=await xml("xl/styles.xml",true)
-  const fmt={9:"0%",10:"0.00%",14:"yyyy-mm-dd",15:"dd-mmm-yy",16:"dd-mmm",17:"mmm-yy",22:"yyyy-mm-dd"}
-  for(const el of tags(styles,"numFmt"))fmt[el.getAttribute("numFmtId")]=el.getAttribute("formatCode")
-  const formats=tags(tags(styles,"cellXfs")[0],"xf").map(f=>fmt[f.getAttribute("numFmtId")])
+  const fmt=new Map(tags(styles,"numFmt").map(el=>[el.getAttribute("numFmtId"),el.getAttribute("formatCode")]))
+  const formats=tags(tags(styles,"cellXfs")[0],"xf").map(f=>excelFormat(f.getAttribute("numFmtId")||"0",fmt))
   let range=cellBounds(n.address)
   const merged=tags(sheet,"mergeCell").map(m=>m.getAttribute("ref"))
   for(const ref of merged){
@@ -654,6 +815,19 @@ async function spreadsheet(s,n){
   const hiddenRows=new Set(tags(sheet,"row").filter(hidden).map(el=>+el.getAttribute("r")))
   const hiddenCols=tags(sheet,"col").filter(hidden).map(c=>[+c.getAttribute("min"),+c.getAttribute("max")])
   const cells=new Map(tags(sheet,"c").map(c=>[c.getAttribute("r"),c]))
+  const wanted=new Set()
+  for(let row=y;row<=v;row++)for(let col=x;col<=u;col++){
+    for(const [c,r] of [[col,row],[col,1],[1,row]]){
+      if(hiddenRows.has(r)||hiddenCols.some(([a,b])=>c>=a&&c<=b))continue
+      const cell=cells.get(columnName(c)+r)
+      if(cell?.getAttribute("t")!=="s"||((c!==col||r!==row)&&tags(cell,"f").length))continue
+      const index=tags(cell,"v")[0]?.textContent
+      if(!/^\d{1,9}$/.test(index))throw Error("共享文本编号无效")
+      wanted.add(+index)
+    }
+  }
+  const shared=wanted.size?await xml("xl/sharedStrings.xml",false,wanted):new Map()
+  guard(s)
   const skip=[],formulas=[],lines=[],grid=[]
   for(let row=y;row<=v;row++){
     const values=[]
@@ -662,7 +836,7 @@ async function spreadsheet(s,n){
       if(hiddenRows.has(row)||hiddenCols.some(([a,b])=>col>=a&&col<=b)){skip.push(key);values.push("[隐藏]");continue}
       const f=tags(cell,"f")[0]?.textContent
       if(f)formulas.push(key+"　"+(/[\[\]\\:"']|https?|hyperlink|external/i.test(f.replace(/\$?[A-Z]{1,3}\$?\d+:\$?[A-Z]{1,3}\$?\d+/gi,""))?"[已隐藏可能含外部信息的公式]":"="+f))
-      values.push(cell?valueOfCell(cell,shared,formats):"")
+      values.push(cell?valueOfCell(cell,shared,formats,date1904,unparsed):"")
     }
     grid.push(values)
     lines.push(values.join("\t"))
@@ -673,11 +847,12 @@ async function spreadsheet(s,n){
     if(hiddenRows.has(row)||hiddenCols.some(([a,b])=>col>=a&&col<=b))return
     const key=columnName(col)+row,cell=cells.get(key)
     if(!cell||tags(cell,"f").length)return
-    const value=valueOfCell(cell,shared,formats)
+    const value=valueOfCell(cell,shared,formats,date1904,unparsed)
     if(value&&value.length<=120)headers.push(key+" "+value)
   }
   if(y>1)for(let col=x;col<=u;col++)candidate(col,1)
   if(x>1)for(let row=y;row<=v;row++)candidate(1,row)
+  if(unparsed.size)n.formatWarning=[...unparsed].slice(0,8).join("、")+(unparsed.size>8?" 等":"")+" 的格式未还原，已保留原始值，请核对。"
   n.grid=grid
   n.headers=headers.join(" · ")
   n.text=lines.join("\n")
@@ -731,6 +906,7 @@ async function cellReview(s,n){
   if(current!==popup)return
   const el=panel(s,"定位到 "+n.sheet+" · "+n.address)
   el.append(node("div","dfa-muted","以下是从原文件重新读取的选区。工作表中的滚动位置保持不变。"))
+  if(live.formatWarning)el.append(node("p","dfa-warn",live.formatWarning))
   const {x,y,u,v}=cellBounds(live.address)
   const box=node("div","dfa-list")
   const table=node("table","dfa-grid"),head=node("tr")
@@ -884,35 +1060,45 @@ function button(text,action,cls=""){
   return el
 }
 function row(...items){const el=node("div","dfa-row");el.append(...items);return el}
-function dismiss(){popup?.el.remove();popup=null}
+function dismiss(restore=true){
+  const old=popup
+  popup=null
+  old?.el.remove()
+  if(restore&&old?.focusBack?.isConnected)old.focusBack.focus({preventScroll:true})
+}
 function notify(s,text){
   if(!s||!active(s))return
   for(const v of views) v.toast?.remove()
   const t=node("div","dfa-toast",text)
-  t.role="status"
+  t.role="status";t.setAttribute("aria-live","polite")
   document.body.append(t)
   s.toast=t
   setTimeout(()=>t.remove(),4200)
 }
 function panel(s,title){
-  dismiss()
+  const focusBack=popup?.focusBack||s.button
+  dismiss(false)
   const el=node("section","dfa-panel")
   el.role="dialog";el.setAttribute("aria-label",title)
   const close=button("×",dismiss,"dfa-close")
   close.setAttribute("aria-label","关闭")
   el.append(row(node("strong","dfa-title",title),close))
   document.body.append(el)
-  popup={s,el}
+  popup={s,el,focusBack}
+  queueMicrotask(()=>{if(el.isConnected&&!el.contains(document.activeElement))close.focus({preventScroll:true})})
   return el
 }
-function offer(s,n,r){
+function offer(s,n,r,keyboard=false){
   dismiss()
   const el=row(button("仅引用",()=>commit(s,n)),button("写批注",()=>edit(s,n),"dfa-primary"))
   el.classList.add("dfa-offer")
   document.body.append(el)
   el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-10,r.left))+"px"
   el.style.top=(r.bottom+65<innerHeight?r.bottom+6:Math.max(8,r.top-54))+"px"
-  popup={s,el,offer:true}
+  el.setAttribute("role","toolbar")
+  el.setAttribute("aria-label","所选文字")
+  popup={s,el,offer:true,focusBack:keyboard?s.button:null}
+  if(keyboard)el.firstElementChild.focus({preventScroll:true})
 }
 function edit(s,item) {
   if(!unfinished.has(s.key))unfinished.set(s.key,new Map())
@@ -961,6 +1147,7 @@ function edit(s,item) {
     cells.placeholder="请粘贴选中范围的可见值，不要包含隐藏行或公式"
     cells.value=n.text
     cells.oninput=()=>{n.text=cells.value;pending.set(n.id,n)}
+    if(n.formatWarning)el.append(node("div","dfa-warn",n.formatWarning))
     el.append(node("div","dfa-muted","已读取所选单元格。请核对显示格式，必要时可在下方修正。"),cells)
     if(n.formulas){
       const box=node("input");box.type="checkbox";box.checked=!!n.includeFormula
@@ -974,14 +1161,20 @@ function edit(s,item) {
   const input=node("textarea","dfa-input")
   input.value=n.comment
   input.placeholder="写下你的意见或想问的问题…"
-  input.oninput=()=>{n.comment=input.value;pending.set(n.id,n)}
+  const count=node("span","dfa-muted")
+  const updateCount=()=>{
+    count.textContent=input.value.length+" 字符"
+    count.className=input.value.length>6000?"dfa-warn":"dfa-muted"
+  }
+  updateCount()
+  input.oninput=()=>{n.comment=input.value;pending.set(n.id,n);updateCount()}
   const submit=()=>{
     if(n.kind==="cells"&&(!n.text.trim()||n.text.length>6000))throw Error("请核对选中值，最多 6000 字符")
     if(["area","region"].includes(n.kind)&&!n.comment.trim())throw Error("请填写区域说明")
     return commit(s,n)
   }
   const quote=button(n.body?"更新批注":"引用到对话",submit,"dfa-primary")
-  const actions=row(button("取消",()=>{pending.delete(n.id);dismiss()}),quote)
+  const actions=row(count,button("取消",()=>{pending.delete(n.id);dismiss()}),quote)
   if(n.body)actions.prepend(button("定位原文",()=>jump(s,n)))
   input.onkeydown=e=>{
     if(!e.isComposing&&e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();quote.click()}
@@ -1016,85 +1209,72 @@ async function preview(s){
   }
   if(input.draftRev!==s.live.current.input.draftRev)warnings.append(node("p","","输入内容已变化，请重新预览"))
 }
-function home(s,tab=s.root?"one":"files",dir=".") {
+// A read-only field supplies a caret even when the preview has no caret browsing.
+// Convert the offsets back to a real preview range before creating any quote.
+function keyboardText(s){
+  const boxes=Array.from(s.body.querySelectorAll(
+    "[data-document-markdown] :is(p,li,pre,tr,h1,h2,h3,h4,h5,h6),[data-pdf-preview] .textLayer"
+  )).filter(b=>b.textContent.trim()&&!b.querySelector("p,li,pre,tr"))
+  if(!boxes.length)throw Error("当前预览没有可选文字")
+  const el=panel(s,"键盘选文")
+  const pick=node("select","dfa-picker"),field=node("textarea","dfa-input")
+  pick.size=Math.min(5,Math.max(2,boxes.length))
+  field.readOnly=true
+  field.setAttribute("aria-label","原文，只读")
+  pick.setAttribute("aria-label","选择段落或页面")
+  const clip=s.body.getBoundingClientRect()
+  let initial=-1
+  for(const [i,b] of boxes.entries()){
+    const page=b.closest("[data-page-number]")?.dataset.pageNumber
+    const option=node("option","",(page?"第 "+page+" 页":String(i+1))+" · "+b.textContent.slice(0,36))
+    pick.append(option)
+    if(initial<0&&b.getBoundingClientRect().bottom>clip.top)initial=i
+  }
+  pick.selectedIndex=Math.max(0,initial)
+  const load=()=>{
+    field.value=boxes[pick.selectedIndex].textContent
+    field.setSelectionRange(0,0)
+  }
+  pick.onchange=load;load()
+  const use=direct=>{
+    const b=boxes[pick.selectedIndex],start=field.selectionStart,end=field.selectionEnd
+    if(!s.body.contains(b)||field.value!==b.textContent)throw Error("预览已变化，请重新选择")
+    if(start===end)throw Error("请先用 Shift 和方向键选中文字")
+    const range=rangeIn(b,start,end)
+    const picked=range&&captureText(s.body,range)
+    if(!picked||picked.text!==field.value.slice(start,end))throw Error("请重新选择原文")
+    const n=fresh(s,picked)
+    return direct?commit(s,n):edit(s,n)
+  }
+  el.append(pick,node("p","dfa-muted","选择段落或页面，按 Tab 进入原文，用 Shift + 方向键选字。"),
+    field,row(button("仅引用",()=>use(true)),button("写批注",()=>use(false),"dfa-primary")))
+  pick.focus()
+}
+function home(s,tab=s.root?"all":"history") {
   const el=panel(s,"DeepNote · 文件批注")
   const nav=row()
-  for(const [key,title] of [["files","工作目录"],["history","对话文件"],["all","本次引用"],["one","当前文件"],["preview","引用预览"]]){
-    if(key==="one"&&!s.root)continue
+  for(const [key,title] of [["history","对话文件"],["all","本次引用"],["preview","引用预览"]]){
     nav.append(button(title,()=>key==="preview"?preview(s):home(s,key),key===tab?"dfa-active":""))
   }
   el.append(nav)
+  if(!s.root&&tab==="history")el.append(node("p","dfa-muted","本地文件请从右侧边栏的「工作区文件」打开，在预览中选中文字即可批注。"))
+  if(s.body?.querySelector("[data-document-markdown],.textLayer"))el.append(row(
+    button("键盘选文",()=>keyboardText(s)),node("span","dfa-muted","已有选区可按 Alt / Option + Enter")))
   if(s.body?.querySelector("[data-pdf-preview] [data-page-number] canvas"))el.append(row(button("框选区域",()=>frameMode(s)),node("span","dfa-muted","也可选中文字写批注")))
   if(s.body&&/\.html?$/i.test(s.file))el.append(row(button("选择网页元素",()=>htmlOutline(s)),button("网页区域批注",()=>htmlBox(s))))
   if(s.body&&/\.docx$/i.test(s.file))el.append(button("按 Word 原文批注",()=>originalWord(s)))
   if(s.body?.querySelector("[data-excel-preview]"))el.append(button("批注选中单元格",()=>cellNote(s),"dfa-primary"))
-  const task=tab==="history"?historyFiles(s,el):tab==="files"?files(s,el,dir):notes(s,el,tab==="one")
+  const task=tab==="history"?historyFiles(s,el):notes(s,el)
   task.catch(err=>{if(el.isConnected)el.append(node("p","dfa-warn",err.message))})
 }
-async function files(s,el,dir) {
-  const res=await s.ctx.remote.workspaceFiles.list(s.id,locationOf(s,dir))
-  if(!el.isConnected)return
-  guard(s)
-  if(!res.ok)throw Error("无法读取当前目录")
-  const search=node("input","dfa-search")
-  search.placeholder="查找文件或路径，回车搜索整个工作目录"
-  el.append(search)
-  if(dir!==".")el.append(button("←  "+dir,()=>home(s,"files",dir.split("/").slice(0,-1).join("/")||".")))
-  const list=node("div","dfa-list")
-  el.append(list)
-  function addPath(path,folder,display){
-    const ok=folder||types.test(path)
-    const b=button((folder?"▸　":"")+display+(ok?"":"　暂不支持"),async()=>{
-      guard(s)
-      if(folder)return home(s,"files",path)
-      await version(s,path)
-      if(!el.isConnected)return
-      s.ctx.sidebarRight.openResource(registerFile(s,{file:path,origin:"workspace",turn:undefined,upload:undefined},path))
-      dismiss()
-    },"dfa-file")
-    b.disabled=!ok;b.title=path
-    list.append(b)
-  }
-  for(const f of res.value.entries){
-    if(!f.name||f.name.startsWith(".")||/[\\/]/.test(f.name))continue
-    const path=(dir==="."?"":dir+"/")+f.name
-    addPath(path,f.type==="directory",f.name)
-  }
-  const initial=Array.from(list.children)
-  let epoch=0
-  search.oninput=()=>{
-    epoch++
-    list.replaceChildren(...initial)
-    for(const b of initial)b.hidden=!b.title.toLowerCase().includes(search.value.toLowerCase())
-  }
-  search.onkeydown=async e=>{
-    e.stopPropagation()
-    if(e.key!=="Enter"||e.isComposing||!search.value.trim())return
-    e.preventDefault()
-    const request=++epoch
-    list.replaceChildren(node("p","dfa-muted","正在查找…"))
-    const result=await s.ctx.remote.workspaceFiles.search(s.id,locationOf(s,'.'),{query:search.value.trim(),excludedPaths:[],includeHidden:false,respectGitignore:true},s.controller.signal)
-    if(!el.isConnected||request!==epoch||!active(s))return
-    list.replaceChildren()
-    if(!result.ok){list.append(node("p","dfa-warn","暂时无法搜索，请从目录打开"));return}
-    for(const f of result.value.matches)if(relative(s.cwd,f.path)===f.path)addPath(f.path,f.type==="directory",f.path)
-    if(!list.children.length)list.append(node("p","dfa-muted","没有找到匹配项"))
-    if(result.value.incomplete||result.value.truncated)list.append(node("p","dfa-warn","还有结果未显示"))
-  }
-  if(res.value.truncated)el.append(node("p","dfa-warn","还有结果未显示"))
-  el.append(node("p","dfa-muted","打开文件后，在右侧选中文字。表格和框选入口在预览上方的「批注」里。"))
-}
-
-async function notes(s,el,one){
+async function notes(s,el){
   refresh(s)
   const list=node("div","dfa-list")
   el.append(list)
   for(const n of unfinished.get(s.key)?.values()||[]){
-    if(one&&!sameFile(n,s))continue
-    list.append(row(button("继续编辑 · "+n.file+" · "+n.loc,async()=>{await check(s,n);edit(s,n)}),button("放弃输入",()=>{unfinished.get(s.key)?.delete(n.id);home(s,one?"one":"all")})))
+    list.append(row(button("继续编辑 · "+n.file+" · "+n.loc,async()=>{await check(s,n);edit(s,n)}),button("放弃输入",()=>{unfinished.get(s.key)?.delete(n.id);home(s,"all")})))
   }
   for(const n of s.notes||[]){
-    if(one&&!sameFile(n,s))continue
     const locate=async()=>n.version?n:resolveQuote(s,n)
     const card=node("article","dfa-card")
     card.append(node("strong","dfa-path","#"+n.no+"　"+n.file+" · "+n.loc),
@@ -1105,7 +1285,7 @@ async function notes(s,el,one){
       })))
     list.append(card)
   }
-  if(unfinished.get(s.key)?.size)el.append(button("清空未完成输入",()=>{if(confirm("仅清空本对话尚未确认的输入？已有引用和聊天记录将保留。")){unfinished.delete(s.key);home(s,one?"one":"all")}}))
+  if(unfinished.get(s.key)?.size)el.append(button("清空未完成输入",()=>{if(confirm("仅清空本对话尚未确认的输入？已有引用和聊天记录将保留。")){unfinished.delete(s.key);home(s,"all")}}))
   if(!list.childElementCount)list.append(node("p","dfa-muted","还没有引用。选中文字后可直接引用或写批注。"))
 }
 
@@ -1222,7 +1402,8 @@ async function commit(s,record){
     const keep=prior&&n.withImage&&n.ids?.length&&chat.live.current.input.attachmentIds.includes(n.ids[0])
     if(n.withImage&&!keep&&!n.image)throw Error("请重新框选截图或取消附图")
     const body=serialize(n,!!n.withImage)
-    if(!readQuote(body))throw Error("引用过长或位置格式无法确认，请缩小选区")
+    if(body.length>60000)throw Error("原文、位置和批注合计超过 60000 字符，请分为多条引用")
+    if(!readQuote(body))throw Error("无法核对引用位置或内容，请重新选择")
     const added=n.withImage&&!keep?addCrops(chat,[n]):[]
     const previousIds=n.ids||[]
     n.ids=keep?previousIds:added
@@ -1249,8 +1430,12 @@ async function commit(s,record){
     chat.records.set(body,n)
     if(!keep&&previousIds.length)detach(chat,previousIds)
     unfinished.get(s.key)?.delete(n.id)
-    if(current===popup)dismiss()
+    if(current===popup)dismiss(false)
     refresh(chat)
+    const message=prior?"已更新批注":"已加入对话"
+    requestAnimationFrame(()=>{
+      if(active(chat)&&nativeQuotes(chat).some(q=>q.body===body))notify(chat,message+" #"+n.no)
+    })
   }finally{current.saving=false}
 }
 
@@ -1276,7 +1461,7 @@ async function version(s,file) {
   const r=await s.ctx.remote.workspaceFiles.stat(s.id,location)
   guard(s)
   if(!r.ok)throw Error(fileFailure(r.error))
-  if(!samePath(r.value.absolutePath,location.path))throw Error("文件实际位置与所选路径不符，请从工作目录打开原文件")
+  if(!samePath(r.value.absolutePath,location.path))throw Error("文件实际位置与所选路径不符，请从「工作区文件」打开原文件")
   if(!r.value.version)throw Error("未能获取文件版本，请刷新文件后重试")
   return r.value.version
 }
@@ -1323,7 +1508,13 @@ async function jump(s,n,historical=false) {
     const v=[...views].find(v=>v.key===s.key&&sameFile(n,v)&&active(v))
     if(!v||v.version!==n.version||changed(v))continue
     if(n.kind==="element"){await htmlOutline(v,n);return}
-    if(n.kind==="area"){notify(v,"请核对原区域 · "+n.loc);return}
+    if(n.kind==="area"){
+      if(!n.rect){notify(v,"旧版网页区域仅记录位置 · "+n.loc);return}
+      if(!rectangles(v.body,n).length)continue
+      flash(v,n)
+      notify(v,"已标出原窗口中的相对位置，请核对滚动位置和页面布局")
+      return
+    }
     if(n.kind==="word"){
       const list=await originalWord(v)
       const item=list?.querySelector('[data-paragraph="'+n.paragraph+'"]')
@@ -1359,7 +1550,7 @@ async function bindPreview(s) {
   const expected=resource(s.id,s.absolutePath)
   // Native file cards may retain a lowercase Windows drive letter.
   const normalized=s.url.replace(/^(dsh-resource:\/\/file\/session\/[^/]+\/)([a-z]):\//,(_,prefix,drive)=>prefix+drive.toUpperCase()+":/")
-  if(normalized!==expected)throw Error("预览地址与文件来源不符，请从「文件批注」重新打开")
+  if(normalized!==expected)throw Error("预览地址与文件来源不符，请从「工作区文件」或「对话文件」重新打开")
   if(!s.file)await restoreSource(s,s.absolutePath)
   if(s.upload){
     const verified=await verifyAttachment(s,s)
@@ -1399,20 +1590,36 @@ function watch(s) {
   for(const event of ["transitionrun","transitionend","animationstart","animationend"])window.addEventListener(event,e=>{
     if(e.target?.contains?.(s.body)||s.body.contains(e.target))track()
   },opts)
-  s.body.addEventListener("mouseup",()=>requestAnimationFrame(async()=>{
-    if(!active(s)||popup?.editing)return
+  const selection=keyboard=>requestAnimationFrame(async()=>{
+    if(!active(s)||popup&&!popup.offer)return
     try{
       const picked=captureText(s.body)
-      if(!picked){if(popup?.offer)dismiss();return}
+      if(!picked){if(popup?.offer&&popup.s===s)dismiss(false);return}
       const range=getSelection().getRangeAt(0)
       if(!s.version&&s.ready){
         await s.ready
         const sel=getSelection()
         if(!active(s)||popup?.editing||!sel?.rangeCount||sel.getRangeAt(0)!==range)return
       }
-      offer(s,fresh(s,picked),range.getBoundingClientRect())
+      offer(s,fresh(s,picked),range.getBoundingClientRect(),keyboard)
     }catch(err){notify(s,err.message)}
-  }),opts)
+  })
+  s.body.addEventListener("mouseup",()=>selection(false),opts)
+  const ownsSelection=()=>{
+    const sel=getSelection()
+    return active(s)&&sel&&!sel.isCollapsed&&s.body.contains(sel.anchorNode)&&s.body.contains(sel.focusNode)
+  }
+  window.addEventListener("keyup",e=>{
+    if(e.isComposing||popup&&!popup.offer||!ownsSelection())return
+    if(e.key==="Shift"||e.shiftKey&&/^(Arrow|End|Home|Page)/.test(e.key)||
+      (e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="a")selection(false)
+  },opts)
+  window.addEventListener("keydown",e=>{
+    if(e.isComposing||popup&&!popup.offer||!ownsSelection())return
+    if(e.key==="Enter"&&e.altKey){
+      e.preventDefault();e.stopPropagation();selection(true)
+    }
+  },opts)
   function bind(){
     if(s.controller.signal.aborted)return
     if(!active(s)){setTimeout(bind,400);return}
@@ -1430,9 +1637,31 @@ function mount(ctx) {
   registerHistory(ctx)
   const style=node("style","",styles)
   document.head.append(style)
-  const escape=e=>{if(e.key==="Escape"&&popup&&!e.isComposing){e.preventDefault();e.stopPropagation();dismiss()}}
-  window.addEventListener("keydown",escape,true)
-  ctx.on?.("dispose",()=>{style.remove();window.removeEventListener("keydown",escape,true);dismiss();unfinished.clear();opened.clear()})
+  const keys=e=>{
+    if(!popup||e.isComposing)return
+    if(e.key==="Escape"){e.preventDefault();e.stopPropagation();dismiss();return}
+    const {el,offer}=popup
+    if(e.key!=="Tab"&&!(offer&&["ArrowLeft","ArrowRight"].includes(e.key)))return
+    if(!offer&&!el.contains(e.target))return
+    const actions=[...el.querySelectorAll("button:enabled,textarea:enabled,input:enabled,select:enabled")].filter(b=>b.getClientRects().length)
+    if(!actions.length)return
+    const i=actions.indexOf(document.activeElement),back=e.shiftKey||e.key==="ArrowLeft"
+    if(i<0||offer||back&&i===0||!back&&i===actions.length-1){
+      e.preventDefault();e.stopPropagation()
+      actions[i<0?0:(i+(back?-1:1)+actions.length)%actions.length].focus()
+    }
+  }
+  const outside=e=>{
+    if(popup&&!popup.saving&&!popup.el.contains(e.target))dismiss(false)
+  }
+  window.addEventListener("keydown",keys,true)
+  window.addEventListener("pointerdown",outside,true)
+  ctx.on?.("dispose",()=>{
+    style.remove()
+    window.removeEventListener("keydown",keys,true)
+    window.removeEventListener("pointerdown",outside,true)
+    dismiss(false);unfinished.clear();opened.clear()
+  })
   function Entry(p) {
     const id=p.sessionId, cwd=p.useSessions(x=>x.byId[id]?.projectionValues?.workingDirectory||x.byId[id]?.cwd)
     const input=p.useInput(x=>x),removed=p.useSession(x=>x.removed)

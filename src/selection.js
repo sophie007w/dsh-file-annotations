@@ -14,10 +14,12 @@ function textPart(box,range) {
     left:full.slice(Math.max(start-24,0),start),right:full.slice(end,end+24)}
 }
 
-function captureText(body) {
-  const sel=window.getSelection()
-  if (!sel?.rangeCount || sel.isCollapsed) return
-  const range=sel.getRangeAt(0)
+function captureText(body,range) {
+  if(!range){
+    const sel=window.getSelection()
+    if(!sel?.rangeCount||sel.isCollapsed)return
+    range=sel.getRangeAt(0)
+  }
   if (!body.contains(range.startContainer)||!body.contains(range.endContainer)) return
   const container=node=>(node.parentElement?.closest("[data-document-markdown],.textLayer"))
   const first=container(range.startContainer),last=container(range.endContainer)
@@ -71,7 +73,9 @@ function textRange(body,part) {
   if (!box) return
   const start=findText(box.textContent,part)
   if(start<0)return
-  const end=start+part.exact.length
+  return rangeIn(box,start,start+part.exact.length)
+}
+function rangeIn(box,start,end){
   const walker=document.createTreeWalker(box,NodeFilter.SHOW_TEXT)
   const range=document.createRange()
   let n,offset=0,started=false
@@ -107,8 +111,8 @@ function captureRegion(canvas,rect) {
 
 function rectangles(body,note) {
   if(note.kind==="text")return note.parts.flatMap(part=>Array.from(textRange(body,part)?.getClientRects()||[]))
-  if(note.kind==="region"){
-    const b=body.querySelector('[data-pdf-preview] [data-page-number="'+note.page+'"] canvas')?.getBoundingClientRect()
+  if(note.kind==="region"||note.kind==="area"&&note.rect){
+    const b=body.querySelector(note.kind==="area"?"iframe[data-html-preview]":'[data-pdf-preview] [data-page-number="'+note.page+'"] canvas')?.getBoundingClientRect()
     if (b) {
       const [x,y,u,v]=note.rect
       return [new DOMRect(b.left+b.width*x,b.top+b.height*y,(u-x)*b.width,(v-y)*b.height)]
@@ -117,11 +121,29 @@ function rectangles(body,note) {
   return []
 }
 
+// Allocate distinct visible slots in reading order, moving the entire tail up
+// when a cluster would overrun the bottom. Extra pins start a new column.
+export function pinPositions(tops,top,bottom){
+  const slots=Math.max(1,Math.floor((bottom-top-24)/24)+1)
+  const sorted=tops.map((y,i)=>({y,i})).sort((a,b)=>a.y-b.y)
+  const result=[]
+  for(let start=0;start<sorted.length;start+=slots){
+    const column=sorted.slice(start,start+slots)
+    let next=top
+    column.forEach(({y,i},row)=>{
+      const last=bottom-24*(column.length-row)
+      const position=Math.max(next,Math.min(y,last))
+      result[i]={top:position,column:start/slots}
+      next=position+24
+    })
+  }
+  return result
+}
 function draw(s) {
   const {body,layer}=s
   layer.replaceChildren()
   if (!active(s)||!s.version||changed(s)) return
-  const clip=body.getBoundingClientRect(),occupied=[]
+  const clip=body.getBoundingClientRect(),pins=[]
   for (const note of [...(s.notes||[]),...(s.flash?[s.flash]:[])]) {
     if(note.version!==s.version||!sameFile(note,s))continue
     let top
@@ -129,21 +151,23 @@ function draw(s) {
       const x=Math.max(b.left,clip.left),y=Math.max(b.top,clip.top)
       const width=Math.min(b.right,clip.right)-x, height=Math.min(b.bottom,clip.bottom)-y
       if(width<=0||height<=0)continue
-      const mark=node("div",note.kind==="region"?"dfa-box":"dfa-highlight")
+      const mark=node("div",note.rect?"dfa-box":"dfa-highlight")
       Object.assign(mark.style,{left:x+"px",top:y+"px",width:width+"px",height:height+"px"})
       if(note===s.flash)mark.classList.add("dfa-flash")
       layer.append(mark)
       top??=y
     }
     if(top==null||note===s.flash)continue
-    while(occupied.some(y=>Math.abs(y-top)<23))top+=23
-    occupied.push(top)
     const pin=button(String(note.no),()=>edit(s,note),"dfa-pin")
     pin.title="批注 #"+note.no+" · "+note.loc
-    pin.style.top=Math.min(clip.bottom-24,top)+"px"
-    pin.style.left=(clip.right-30)+"px"
-    layer.append(pin)
+    pins.push({pin,top})
   }
+  const positions=pinPositions(pins.map(p=>p.top),clip.top,clip.bottom)
+  pins.forEach(({pin},i)=>{
+    pin.style.top=positions[i].top+"px"
+    pin.style.left=(clip.right-30-positions[i].column*32)+"px"
+    layer.append(pin)
+  })
 }
 
 function frameMode(s) {

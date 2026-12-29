@@ -1,9 +1,10 @@
+import {openNative} from "./native.mjs"
 import assert from "node:assert/strict"
 export async function extended(p){
   const wait=(t=300)=>p.waitForTimeout(t)
   const tap=async sel=>{await p.locator(sel).first().click();await wait()}
   const click=async text=>{await p.getByRole("button",{name:text,exact:true}).first().click();await wait()}
-  const open=async f=>{await tap("[data-dfa=chat]");await tap('.dfa-file[title="'+f+'"]');await wait(500)}
+  const open=async f=>{await openNative(p,f);await wait(500)}
   const save=async comment=>{await p.locator(".dfa-input").last().fill(comment);await click("引用到对话")}
   const draft=async()=>{
     await tap("[data-dfa=chat]");await click("引用预览")

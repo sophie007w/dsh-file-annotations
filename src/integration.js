@@ -20,7 +20,7 @@ async function version(s,file) {
   const r=await s.ctx.remote.workspaceFiles.stat(s.id,location)
   guard(s)
   if(!r.ok)throw Error(fileFailure(r.error))
-  if(!samePath(r.value.absolutePath,location.path))throw Error("文件实际位置与所选路径不符，请从工作目录打开原文件")
+  if(!samePath(r.value.absolutePath,location.path))throw Error("文件实际位置与所选路径不符，请从「工作区文件」打开原文件")
   if(!r.value.version)throw Error("未能获取文件版本，请刷新文件后重试")
   return r.value.version
 }
@@ -67,7 +67,13 @@ async function jump(s,n,historical=false) {
     const v=[...views].find(v=>v.key===s.key&&sameFile(n,v)&&active(v))
     if(!v||v.version!==n.version||changed(v))continue
     if(n.kind==="element"){await htmlOutline(v,n);return}
-    if(n.kind==="area"){notify(v,"请核对原区域 · "+n.loc);return}
+    if(n.kind==="area"){
+      if(!n.rect){notify(v,"旧版网页区域仅记录位置 · "+n.loc);return}
+      if(!rectangles(v.body,n).length)continue
+      flash(v,n)
+      notify(v,"已标出原窗口中的相对位置，请核对滚动位置和页面布局")
+      return
+    }
     if(n.kind==="word"){
       const list=await originalWord(v)
       const item=list?.querySelector('[data-paragraph="'+n.paragraph+'"]')
@@ -103,7 +109,7 @@ async function bindPreview(s) {
   const expected=resource(s.id,s.absolutePath)
   // Native file cards may retain a lowercase Windows drive letter.
   const normalized=s.url.replace(/^(dsh-resource:\/\/file\/session\/[^/]+\/)([a-z]):\//,(_,prefix,drive)=>prefix+drive.toUpperCase()+":/")
-  if(normalized!==expected)throw Error("预览地址与文件来源不符，请从「文件批注」重新打开")
+  if(normalized!==expected)throw Error("预览地址与文件来源不符，请从「工作区文件」或「对话文件」重新打开")
   if(!s.file)await restoreSource(s,s.absolutePath)
   if(s.upload){
     const verified=await verifyAttachment(s,s)
@@ -143,20 +149,36 @@ function watch(s) {
   for(const event of ["transitionrun","transitionend","animationstart","animationend"])window.addEventListener(event,e=>{
     if(e.target?.contains?.(s.body)||s.body.contains(e.target))track()
   },opts)
-  s.body.addEventListener("mouseup",()=>requestAnimationFrame(async()=>{
-    if(!active(s)||popup?.editing)return
+  const selection=keyboard=>requestAnimationFrame(async()=>{
+    if(!active(s)||popup&&!popup.offer)return
     try{
       const picked=captureText(s.body)
-      if(!picked){if(popup?.offer)dismiss();return}
+      if(!picked){if(popup?.offer&&popup.s===s)dismiss(false);return}
       const range=getSelection().getRangeAt(0)
       if(!s.version&&s.ready){
         await s.ready
         const sel=getSelection()
         if(!active(s)||popup?.editing||!sel?.rangeCount||sel.getRangeAt(0)!==range)return
       }
-      offer(s,fresh(s,picked),range.getBoundingClientRect())
+      offer(s,fresh(s,picked),range.getBoundingClientRect(),keyboard)
     }catch(err){notify(s,err.message)}
-  }),opts)
+  })
+  s.body.addEventListener("mouseup",()=>selection(false),opts)
+  const ownsSelection=()=>{
+    const sel=getSelection()
+    return active(s)&&sel&&!sel.isCollapsed&&s.body.contains(sel.anchorNode)&&s.body.contains(sel.focusNode)
+  }
+  window.addEventListener("keyup",e=>{
+    if(e.isComposing||popup&&!popup.offer||!ownsSelection())return
+    if(e.key==="Shift"||e.shiftKey&&/^(Arrow|End|Home|Page)/.test(e.key)||
+      (e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="a")selection(false)
+  },opts)
+  window.addEventListener("keydown",e=>{
+    if(e.isComposing||popup&&!popup.offer||!ownsSelection())return
+    if(e.key==="Enter"&&e.altKey){
+      e.preventDefault();e.stopPropagation();selection(true)
+    }
+  },opts)
   function bind(){
     if(s.controller.signal.aborted)return
     if(!active(s)){setTimeout(bind,400);return}
@@ -174,9 +196,31 @@ function mount(ctx) {
   registerHistory(ctx)
   const style=node("style","",styles)
   document.head.append(style)
-  const escape=e=>{if(e.key==="Escape"&&popup&&!e.isComposing){e.preventDefault();e.stopPropagation();dismiss()}}
-  window.addEventListener("keydown",escape,true)
-  ctx.on?.("dispose",()=>{style.remove();window.removeEventListener("keydown",escape,true);dismiss();unfinished.clear();opened.clear()})
+  const keys=e=>{
+    if(!popup||e.isComposing)return
+    if(e.key==="Escape"){e.preventDefault();e.stopPropagation();dismiss();return}
+    const {el,offer}=popup
+    if(e.key!=="Tab"&&!(offer&&["ArrowLeft","ArrowRight"].includes(e.key)))return
+    if(!offer&&!el.contains(e.target))return
+    const actions=[...el.querySelectorAll("button:enabled,textarea:enabled,input:enabled,select:enabled")].filter(b=>b.getClientRects().length)
+    if(!actions.length)return
+    const i=actions.indexOf(document.activeElement),back=e.shiftKey||e.key==="ArrowLeft"
+    if(i<0||offer||back&&i===0||!back&&i===actions.length-1){
+      e.preventDefault();e.stopPropagation()
+      actions[i<0?0:(i+(back?-1:1)+actions.length)%actions.length].focus()
+    }
+  }
+  const outside=e=>{
+    if(popup&&!popup.saving&&!popup.el.contains(e.target))dismiss(false)
+  }
+  window.addEventListener("keydown",keys,true)
+  window.addEventListener("pointerdown",outside,true)
+  ctx.on?.("dispose",()=>{
+    style.remove()
+    window.removeEventListener("keydown",keys,true)
+    window.removeEventListener("pointerdown",outside,true)
+    dismiss(false);unfinished.clear();opened.clear()
+  })
   function Entry(p) {
     const id=p.sessionId, cwd=p.useSessions(x=>x.byId[id]?.projectionValues?.workingDirectory||x.byId[id]?.cwd)
     const input=p.useInput(x=>x),removed=p.useSession(x=>x.removed)

@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from "node:fs"
 const read = path => readFileSync(new URL("../"+path,import.meta.url),"utf8")
-const script = ["logic","bridge","sources","history","selection","office","media","html","panel","dock","integration"].map(name =>
+const script = ["logic","bridge","sources","history","selection","excel","office","media","html","panel","dock","integration"].map(name =>
   read("src/"+name+".js").replace(/^export /gm,"")
 ).join("\n")
 const code = `window.__ModuleLoader__.load({id:"dsh-deepnote",factory:require=>{

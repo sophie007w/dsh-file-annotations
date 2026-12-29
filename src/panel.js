@@ -16,35 +16,45 @@ function button(text,action,cls=""){
   return el
 }
 function row(...items){const el=node("div","dfa-row");el.append(...items);return el}
-function dismiss(){popup?.el.remove();popup=null}
+function dismiss(restore=true){
+  const old=popup
+  popup=null
+  old?.el.remove()
+  if(restore&&old?.focusBack?.isConnected)old.focusBack.focus({preventScroll:true})
+}
 function notify(s,text){
   if(!s||!active(s))return
   for(const v of views) v.toast?.remove()
   const t=node("div","dfa-toast",text)
-  t.role="status"
+  t.role="status";t.setAttribute("aria-live","polite")
   document.body.append(t)
   s.toast=t
   setTimeout(()=>t.remove(),4200)
 }
 function panel(s,title){
-  dismiss()
+  const focusBack=popup?.focusBack||s.button
+  dismiss(false)
   const el=node("section","dfa-panel")
   el.role="dialog";el.setAttribute("aria-label",title)
   const close=button("×",dismiss,"dfa-close")
   close.setAttribute("aria-label","关闭")
   el.append(row(node("strong","dfa-title",title),close))
   document.body.append(el)
-  popup={s,el}
+  popup={s,el,focusBack}
+  queueMicrotask(()=>{if(el.isConnected&&!el.contains(document.activeElement))close.focus({preventScroll:true})})
   return el
 }
-function offer(s,n,r){
+function offer(s,n,r,keyboard=false){
   dismiss()
   const el=row(button("仅引用",()=>commit(s,n)),button("写批注",()=>edit(s,n),"dfa-primary"))
   el.classList.add("dfa-offer")
   document.body.append(el)
   el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-10,r.left))+"px"
   el.style.top=(r.bottom+65<innerHeight?r.bottom+6:Math.max(8,r.top-54))+"px"
-  popup={s,el,offer:true}
+  el.setAttribute("role","toolbar")
+  el.setAttribute("aria-label","所选文字")
+  popup={s,el,offer:true,focusBack:keyboard?s.button:null}
+  if(keyboard)el.firstElementChild.focus({preventScroll:true})
 }
 function edit(s,item) {
   if(!unfinished.has(s.key))unfinished.set(s.key,new Map())
@@ -93,6 +103,7 @@ function edit(s,item) {
     cells.placeholder="请粘贴选中范围的可见值，不要包含隐藏行或公式"
     cells.value=n.text
     cells.oninput=()=>{n.text=cells.value;pending.set(n.id,n)}
+    if(n.formatWarning)el.append(node("div","dfa-warn",n.formatWarning))
     el.append(node("div","dfa-muted","已读取所选单元格。请核对显示格式，必要时可在下方修正。"),cells)
     if(n.formulas){
       const box=node("input");box.type="checkbox";box.checked=!!n.includeFormula
@@ -106,14 +117,20 @@ function edit(s,item) {
   const input=node("textarea","dfa-input")
   input.value=n.comment
   input.placeholder="写下你的意见或想问的问题…"
-  input.oninput=()=>{n.comment=input.value;pending.set(n.id,n)}
+  const count=node("span","dfa-muted")
+  const updateCount=()=>{
+    count.textContent=input.value.length+" 字符"
+    count.className=input.value.length>6000?"dfa-warn":"dfa-muted"
+  }
+  updateCount()
+  input.oninput=()=>{n.comment=input.value;pending.set(n.id,n);updateCount()}
   const submit=()=>{
     if(n.kind==="cells"&&(!n.text.trim()||n.text.length>6000))throw Error("请核对选中值，最多 6000 字符")
     if(["area","region"].includes(n.kind)&&!n.comment.trim())throw Error("请填写区域说明")
     return commit(s,n)
   }
   const quote=button(n.body?"更新批注":"引用到对话",submit,"dfa-primary")
-  const actions=row(button("取消",()=>{pending.delete(n.id);dismiss()}),quote)
+  const actions=row(count,button("取消",()=>{pending.delete(n.id);dismiss()}),quote)
   if(n.body)actions.prepend(button("定位原文",()=>jump(s,n)))
   input.onkeydown=e=>{
     if(!e.isComposing&&e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();quote.click()}
@@ -148,85 +165,72 @@ async function preview(s){
   }
   if(input.draftRev!==s.live.current.input.draftRev)warnings.append(node("p","","输入内容已变化，请重新预览"))
 }
-function home(s,tab=s.root?"one":"files",dir=".") {
+// A read-only field supplies a caret even when the preview has no caret browsing.
+// Convert the offsets back to a real preview range before creating any quote.
+function keyboardText(s){
+  const boxes=Array.from(s.body.querySelectorAll(
+    "[data-document-markdown] :is(p,li,pre,tr,h1,h2,h3,h4,h5,h6),[data-pdf-preview] .textLayer"
+  )).filter(b=>b.textContent.trim()&&!b.querySelector("p,li,pre,tr"))
+  if(!boxes.length)throw Error("当前预览没有可选文字")
+  const el=panel(s,"键盘选文")
+  const pick=node("select","dfa-picker"),field=node("textarea","dfa-input")
+  pick.size=Math.min(5,Math.max(2,boxes.length))
+  field.readOnly=true
+  field.setAttribute("aria-label","原文，只读")
+  pick.setAttribute("aria-label","选择段落或页面")
+  const clip=s.body.getBoundingClientRect()
+  let initial=-1
+  for(const [i,b] of boxes.entries()){
+    const page=b.closest("[data-page-number]")?.dataset.pageNumber
+    const option=node("option","",(page?"第 "+page+" 页":String(i+1))+" · "+b.textContent.slice(0,36))
+    pick.append(option)
+    if(initial<0&&b.getBoundingClientRect().bottom>clip.top)initial=i
+  }
+  pick.selectedIndex=Math.max(0,initial)
+  const load=()=>{
+    field.value=boxes[pick.selectedIndex].textContent
+    field.setSelectionRange(0,0)
+  }
+  pick.onchange=load;load()
+  const use=direct=>{
+    const b=boxes[pick.selectedIndex],start=field.selectionStart,end=field.selectionEnd
+    if(!s.body.contains(b)||field.value!==b.textContent)throw Error("预览已变化，请重新选择")
+    if(start===end)throw Error("请先用 Shift 和方向键选中文字")
+    const range=rangeIn(b,start,end)
+    const picked=range&&captureText(s.body,range)
+    if(!picked||picked.text!==field.value.slice(start,end))throw Error("请重新选择原文")
+    const n=fresh(s,picked)
+    return direct?commit(s,n):edit(s,n)
+  }
+  el.append(pick,node("p","dfa-muted","选择段落或页面，按 Tab 进入原文，用 Shift + 方向键选字。"),
+    field,row(button("仅引用",()=>use(true)),button("写批注",()=>use(false),"dfa-primary")))
+  pick.focus()
+}
+function home(s,tab=s.root?"all":"history") {
   const el=panel(s,"DeepNote · 文件批注")
   const nav=row()
-  for(const [key,title] of [["files","工作目录"],["history","对话文件"],["all","本次引用"],["one","当前文件"],["preview","引用预览"]]){
-    if(key==="one"&&!s.root)continue
+  for(const [key,title] of [["history","对话文件"],["all","本次引用"],["preview","引用预览"]]){
     nav.append(button(title,()=>key==="preview"?preview(s):home(s,key),key===tab?"dfa-active":""))
   }
   el.append(nav)
+  if(!s.root&&tab==="history")el.append(node("p","dfa-muted","本地文件请从右侧边栏的「工作区文件」打开，在预览中选中文字即可批注。"))
+  if(s.body?.querySelector("[data-document-markdown],.textLayer"))el.append(row(
+    button("键盘选文",()=>keyboardText(s)),node("span","dfa-muted","已有选区可按 Alt / Option + Enter")))
   if(s.body?.querySelector("[data-pdf-preview] [data-page-number] canvas"))el.append(row(button("框选区域",()=>frameMode(s)),node("span","dfa-muted","也可选中文字写批注")))
   if(s.body&&/\.html?$/i.test(s.file))el.append(row(button("选择网页元素",()=>htmlOutline(s)),button("网页区域批注",()=>htmlBox(s))))
   if(s.body&&/\.docx$/i.test(s.file))el.append(button("按 Word 原文批注",()=>originalWord(s)))
   if(s.body?.querySelector("[data-excel-preview]"))el.append(button("批注选中单元格",()=>cellNote(s),"dfa-primary"))
-  const task=tab==="history"?historyFiles(s,el):tab==="files"?files(s,el,dir):notes(s,el,tab==="one")
+  const task=tab==="history"?historyFiles(s,el):notes(s,el)
   task.catch(err=>{if(el.isConnected)el.append(node("p","dfa-warn",err.message))})
 }
-async function files(s,el,dir) {
-  const res=await s.ctx.remote.workspaceFiles.list(s.id,locationOf(s,dir))
-  if(!el.isConnected)return
-  guard(s)
-  if(!res.ok)throw Error("无法读取当前目录")
-  const search=node("input","dfa-search")
-  search.placeholder="查找文件或路径，回车搜索整个工作目录"
-  el.append(search)
-  if(dir!==".")el.append(button("←  "+dir,()=>home(s,"files",dir.split("/").slice(0,-1).join("/")||".")))
-  const list=node("div","dfa-list")
-  el.append(list)
-  function addPath(path,folder,display){
-    const ok=folder||types.test(path)
-    const b=button((folder?"▸　":"")+display+(ok?"":"　暂不支持"),async()=>{
-      guard(s)
-      if(folder)return home(s,"files",path)
-      await version(s,path)
-      if(!el.isConnected)return
-      s.ctx.sidebarRight.openResource(registerFile(s,{file:path,origin:"workspace",turn:undefined,upload:undefined},path))
-      dismiss()
-    },"dfa-file")
-    b.disabled=!ok;b.title=path
-    list.append(b)
-  }
-  for(const f of res.value.entries){
-    if(!f.name||f.name.startsWith(".")||/[\\/]/.test(f.name))continue
-    const path=(dir==="."?"":dir+"/")+f.name
-    addPath(path,f.type==="directory",f.name)
-  }
-  const initial=Array.from(list.children)
-  let epoch=0
-  search.oninput=()=>{
-    epoch++
-    list.replaceChildren(...initial)
-    for(const b of initial)b.hidden=!b.title.toLowerCase().includes(search.value.toLowerCase())
-  }
-  search.onkeydown=async e=>{
-    e.stopPropagation()
-    if(e.key!=="Enter"||e.isComposing||!search.value.trim())return
-    e.preventDefault()
-    const request=++epoch
-    list.replaceChildren(node("p","dfa-muted","正在查找…"))
-    const result=await s.ctx.remote.workspaceFiles.search(s.id,locationOf(s,'.'),{query:search.value.trim(),excludedPaths:[],includeHidden:false,respectGitignore:true},s.controller.signal)
-    if(!el.isConnected||request!==epoch||!active(s))return
-    list.replaceChildren()
-    if(!result.ok){list.append(node("p","dfa-warn","暂时无法搜索，请从目录打开"));return}
-    for(const f of result.value.matches)if(relative(s.cwd,f.path)===f.path)addPath(f.path,f.type==="directory",f.path)
-    if(!list.children.length)list.append(node("p","dfa-muted","没有找到匹配项"))
-    if(result.value.incomplete||result.value.truncated)list.append(node("p","dfa-warn","还有结果未显示"))
-  }
-  if(res.value.truncated)el.append(node("p","dfa-warn","还有结果未显示"))
-  el.append(node("p","dfa-muted","打开文件后，在右侧选中文字。表格和框选入口在预览上方的「批注」里。"))
-}
-
-async function notes(s,el,one){
+async function notes(s,el){
   refresh(s)
   const list=node("div","dfa-list")
   el.append(list)
   for(const n of unfinished.get(s.key)?.values()||[]){
-    if(one&&!sameFile(n,s))continue
-    list.append(row(button("继续编辑 · "+n.file+" · "+n.loc,async()=>{await check(s,n);edit(s,n)}),button("放弃输入",()=>{unfinished.get(s.key)?.delete(n.id);home(s,one?"one":"all")})))
+    list.append(row(button("继续编辑 · "+n.file+" · "+n.loc,async()=>{await check(s,n);edit(s,n)}),button("放弃输入",()=>{unfinished.get(s.key)?.delete(n.id);home(s,"all")})))
   }
   for(const n of s.notes||[]){
-    if(one&&!sameFile(n,s))continue
     const locate=async()=>n.version?n:resolveQuote(s,n)
     const card=node("article","dfa-card")
     card.append(node("strong","dfa-path","#"+n.no+"　"+n.file+" · "+n.loc),
@@ -237,6 +241,6 @@ async function notes(s,el,one){
       })))
     list.append(card)
   }
-  if(unfinished.get(s.key)?.size)el.append(button("清空未完成输入",()=>{if(confirm("仅清空本对话尚未确认的输入？已有引用和聊天记录将保留。")){unfinished.delete(s.key);home(s,one?"one":"all")}}))
+  if(unfinished.get(s.key)?.size)el.append(button("清空未完成输入",()=>{if(confirm("仅清空本对话尚未确认的输入？已有引用和聊天记录将保留。")){unfinished.delete(s.key);home(s,"all")}}))
   if(!list.childElementCount)list.append(node("p","dfa-muted","还没有引用。选中文字后可直接引用或写批注。"))
 }

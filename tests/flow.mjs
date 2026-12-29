@@ -1,3 +1,4 @@
+import {openNative} from "./native.mjs"
 import assert from "node:assert/strict"
 
 export async function flow(p,shot=async()=>{}){
@@ -5,7 +6,7 @@ export async function flow(p,shot=async()=>{}){
   const tap=async sel=>{await p.locator(sel).first().click();await wait()}
   const press=async name=>{await p.getByRole("button",{name,exact:true}).first().click();await wait()}
   const open=async name=>{
-    await tap("[data-dfa=chat]");await tap('.dfa-file[title="'+name+'"]')
+    await openNative(p,name)
     await p.locator('[data-textpreview-url$="/'+name+'"]:visible').waitFor({timeout:10000})
     await wait(550)
   }
@@ -77,6 +78,9 @@ export async function flow(p,shot=async()=>{}){
   await p.mouse.move(bounds.x+190,bounds.y+130,{steps:5});await p.mouse.up()
   await p.locator(".dfa-input").last().fill("这里保留留白")
   await press("引用到对话");await chips.nth(4).waitFor()
+  await chips.nth(4).click();await press("定位原文")
+  await p.locator(".dfa-flash.dfa-box").waitFor({timeout:4500})
+  console.log("PASS HTML viewport flash")
   await tap("[data-dfa=chat]");await press("引用预览")
   const info=await p.locator(".dfa-full").innerText()
   assert.match(info,/顶部按钮/)

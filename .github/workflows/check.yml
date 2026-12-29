@@ -1,0 +1,30 @@
+name: DeepNote checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Rebuild and test the shipped client
+        shell: bash
+        run: |
+          node scripts/build.mjs
+          node --check client.js
+          git diff --exit-code -- client.js
+          node --test tests/*.test.mjs

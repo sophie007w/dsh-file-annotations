@@ -1,9 +1,10 @@
+import {openNative} from "./native.mjs"
 import assert from "node:assert/strict"
 export async function edge(p){
   const wait=(ms=230)=>p.waitForTimeout(ms)
   const click=async s=>{await p.locator(s).first().click();await wait()}
   const press=async name=>{await p.getByRole("button",{name,exact:true}).first().click();await wait()}
-  await click("[data-dfa=chat]");await click('[title="edge.xlsx"]')
+  await openNative(p,"edge.xlsx")
   await p.locator(".fortune-name-box").waitFor({timeout:14000});await wait(500)
   const box=await p.locator('[data-excel-preview] canvas').first().boundingBox()
   await p.mouse.move(box.x+30,box.y+52);await p.mouse.down()

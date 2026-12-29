@@ -33,3 +33,28 @@ s.merge_cells("A4:C4")
 s["D7"]=32
 w.create_sheet("其他")["D7"]=12
 w.save('space/edge.xlsx')
+
+# Regression samples for number formats and a large shared string table.
+from openpyxl.utils.datetime import CALENDAR_MAC_1904
+from zipfile import ZipFile, ZIP_DEFLATED
+import re
+w=Workbook()
+s=w.active
+s.title="格式复核"
+for i,f in enumerate(['#,##0.00 "USD"','0 "days"','yyyy-mm-dd hh:mm','hh:mm','0.00E+00'],1):
+ c=s.cell(1,i,1000.75);c.number_format=f
+w.save('space/format.xlsx')
+w.epoch=CALENDAR_MAC_1904
+w.save('space/mac.xlsx')
+with ZipFile('space/format.xlsx') as src, ZipFile('space/shared.xlsx','w',compression=ZIP_DEFLATED) as dst:
+ for path in src.namelist():
+  data=src.read(path)
+  if path=='xl/worksheets/sheet1.xml':
+   data=re.sub(b'<c r="A1".*?</c>',b'<c r="A1" t="s"><v>7000</v></c>',data)
+  if path=='xl/_rels/workbook.xml.rels':
+   data=data.replace(b'</Relationships>',b'<Relationship Id="rId100" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>')
+  if path=='[Content_Types].xml':
+   data=data.replace(b'</Types>',b'<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>')
+  dst.writestr(path,data)
+ strings=''.join('<si><t>%d %s</t></si>'%(i,'x'*1000) for i in range(7000))
+ dst.writestr('xl/sharedStrings.xml','<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+strings+'<si><r><t>目标</t></r><r><t>金额</t></r></si></sst>')

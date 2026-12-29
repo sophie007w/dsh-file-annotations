@@ -6,20 +6,16 @@ import {win32} from "node:path"
 import {relative,resource,readQuote,serialize,fileStamp} from "../src/logic.js"
 import {enumerate,resolveFile} from "../index.js"
 
-// Execute the shipped client, including its real file-list click handler.
+// Execute the shipped client, including the native preview and delivery handlers.
 // Only the Harness services and the minimal document surface are stand-ins.
 function fixture(cwd,stat){
-  const buttons=[],urls=[],requests=[]
+  const urls=[],requests=[]
   function element(tag){
     const el={isConnected:true,children:[],append(...nodes){this.children.push(...nodes)},
       setAttribute(){},remove(){this.isConnected=false},getClientRects(){return [1]}}
-    if(tag==="button")buttons.push(el)
     return el
   }
   const remote={workspaceFiles:{
-    list:async(id,{path})=>({ok:true,value:{entries:path===cwd?
-      [{name:"方案.md",type:"file"},{name:"子目录",type:"directory"}]:
-      [{name:"月报 #2.pdf",type:"file"}]}}),
     stat:async(id,{path})=>{
       requests.push(path)
       return stat?stat(path):{ok:true,value:{version:"v",absolutePath:win32.normalize(path)}}
@@ -32,22 +28,15 @@ function fixture(cwd,stat){
   const window={__ModuleLoader__:{load({factory}){api=factory(()=>({}))}}}
   const client=readFileSync(new URL("../client.js",import.meta.url),"utf8")
   assert.ok(client.includes("return {apply,inject:"))
-  runInNewContext(client.replace("return {apply,inject:","views.add(s);return {home,bindPreview,fresh,version,resolveQuote,fileBytes,registerFile,apply,inject:"),
+  runInNewContext(client.replace("return {apply,inject:","views.add(s);return {openSource,bindPreview,fresh,version,resolveQuote,fileBytes,registerFile,apply,inject:"),
     {window,document,s,setTimeout:()=>{},crypto,TextEncoder})
-  const click=async title=>{
-    const button=buttons.find(b=>b.title===title)
-    assert.ok(button&&!button.disabled,title)
-    await button.onclick()
-    await new Promise(resolve=>setImmediate(resolve))
-  }
+  const click=name=>api.openSource(s,{kind:"delivery",turn:1,name})
   return {s,api,urls,requests,click}
 }
 
-test("Windows 工作目录点开文件，原生反斜杠和混合格式对应同一个预览地址",async()=>{
+test("Windows 打开对话交付的工作目录文件，原生反斜杠和混合格式对应同一个预览地址",async()=>{
   for(const cwd of ["C:\\资料","C:/资料/","c:\\资料\\","C:\\"]){
     const {s,api,click,urls,requests}=fixture(cwd)
-    api.home(s)
-    await new Promise(resolve=>setImmediate(resolve))
     await click("方案.md")
     assert.equal(s.toast?.textContent,undefined)
     const path=win32.join(cwd,"方案.md")
@@ -59,9 +48,6 @@ test("Windows 工作目录点开文件，原生反斜杠和混合格式对应同
 })
 test("Windows 子目录中文、空格和井号正确传入预览，历史引用保留相对路径",async()=>{
   const {s,api,click,urls,requests}=fixture("D:\\项目")
-  api.home(s)
-  await new Promise(resolve=>setImmediate(resolve))
-  await click("子目录")
   const file="子目录/月报 #2.pdf"
   await click(file)
   assert.equal(requests[0],"D:\\项目\\子目录\\月报 #2.pdf")
@@ -83,10 +69,7 @@ test("拒绝越界、不同盘符、冒名文件、空版本和已拒绝的读�
     [{ok:false,error:{code:"gateway/forbidden"}},/未授权/]
   ]){
     const {s,api,click,urls}=fixture("C:\\项目",()=>response)
-    api.home(s)
-    await new Promise(resolve=>setImmediate(resolve))
-    await click("方案.md")
-    assert.match(s.toast.textContent,why)
+    await assert.rejects(click("方案.md"),why)
     assert.equal(urls.length,0)
   }
 })
@@ -106,7 +89,7 @@ test("Windows 交付、原始附件和 Office 读取都保留来源检查",async
   await assert.rejects(api.fileBytes(s))
 })
 
-function wordCard(path,url=resource("demo",path)){
+function nativeCard(path,url=resource("demo",path)){
   const f=fixture("D:\\项目")
   Object.assign(f.s,{absolutePath:path,file:relative(f.s.cwd,path),url,schedule(){},
     root:{dataset:{textpreviewUrl:url},querySelector:()=>null}})
@@ -115,7 +98,7 @@ function wordCard(path,url=resource("demo",path)){
 test("Windows 原生卡片直接打开 Word，未经插件目录也能引用选区",async()=>{
   for(const path of ["D:\\项目\\子目录\\周报 #2.docx","d:/项目/子目录/周报 #2.docx"]){
     const url=resource("demo",path).replace("/D:/","/"+path[0]+":/")
-    const {s,api,requests}=wordCard(path,url)
+    const {s,api,requests}=nativeCard(path,url)
     const selection={kind:"text",text:"本周进展",loc:"预览第 1 页 · 第 1–4 字"}
     const ready=api.bindPreview(s)
     assert.throws(()=>api.fresh(s,selection),/正在核对文件版本/)
@@ -135,9 +118,26 @@ test("Windows 原生卡片直接打开 Word，未经插件目录也能引用选�
 test("原生卡片会话、文件或预览地址不匹配时，禁止引用",async()=>{
   const path="D:\\项目\\周报.docx"
   for(const url of [resource("other",path),resource("demo",path+"x"),resource("demo",path)+"?extra"]){
-    const {s,api,requests}=wordCard(path,url)
+    const {s,api,requests}=nativeCard(path,url)
     await assert.rejects(api.bindPreview(s),/来源不符/)
     assert.equal(requests.length,0)
     assert.equal(s.version,undefined)
+  }
+})
+
+test("Windows 原生预览与对话交付共用六种格式的同一路径和版本",async()=>{
+  const root="D:\\项目"
+  for(const ext of ["md","docx","xlsx","pdf","pptx","html"]){
+    const file="评审 (1)/本周 #2."+ext
+    const path=win32.join(root,file)
+    const {s,api,requests}=nativeCard(path)
+    await api.bindPreview(s)
+    assert.equal(s.file,file)
+    assert.equal(s.version,"v")
+    assert.equal(requests[0],path)
+    const delivered=fixture(root)
+    await delivered.click(file)
+    assert.equal(delivered.urls[0],s.url)
+    assert.equal(delivered.requests[0],path)
   }
 })

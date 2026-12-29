@@ -1,3 +1,4 @@
+import {openNative} from "./native.mjs"
 import assert from "node:assert/strict"
 
 // Disposable, empty session only. No submit actions.
@@ -9,7 +10,7 @@ export async function p0(p,shot=async()=>{}){
   const question="请逐条解释这些问题，先别修改文件。"
   await draft.fill(question)
   await p.locator("input[type=file]").last().setInputFiles({name:"补充说明.md",mimeType:"text/markdown",buffer:Buffer.from("sample")})
-  await tap("[data-dfa=chat]");await tap('.dfa-file[title="proposal.md"]')
+  await openNative(p,"proposal.md")
   await p.locator("[data-document-markdown] p").first().waitFor()
   await wait(450)
   const comments=["推广包含哪些渠道？","预算由谁确认？","原意见待改","移出的意见","这部分如何验收？"]

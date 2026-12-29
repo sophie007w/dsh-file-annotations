@@ -111,7 +111,8 @@ async function commit(s,record){
     const keep=prior&&n.withImage&&n.ids?.length&&chat.live.current.input.attachmentIds.includes(n.ids[0])
     if(n.withImage&&!keep&&!n.image)throw Error("请重新框选截图或取消附图")
     const body=serialize(n,!!n.withImage)
-    if(!readQuote(body))throw Error("引用过长或位置格式无法确认，请缩小选区")
+    if(body.length>60000)throw Error("原文、位置和批注合计超过 60000 字符，请分为多条引用")
+    if(!readQuote(body))throw Error("无法核对引用位置或内容，请重新选择")
     const added=n.withImage&&!keep?addCrops(chat,[n]):[]
     const previousIds=n.ids||[]
     n.ids=keep?previousIds:added
@@ -138,7 +139,11 @@ async function commit(s,record){
     chat.records.set(body,n)
     if(!keep&&previousIds.length)detach(chat,previousIds)
     unfinished.get(s.key)?.delete(n.id)
-    if(current===popup)dismiss()
+    if(current===popup)dismiss(false)
     refresh(chat)
+    const message=prior?"已更新批注":"已加入对话"
+    requestAnimationFrame(()=>{
+      if(active(chat)&&nativeQuotes(chat).some(q=>q.body===body))notify(chat,message+" #"+n.no)
+    })
   }finally{current.saving=false}
 }

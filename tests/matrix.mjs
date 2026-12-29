@@ -1,3 +1,4 @@
+import {openNative} from "./native.mjs"
 import assert from "node:assert/strict"
 // Only for a synthetic test conversation with one five-file message and one declared delivery.
 export async function matrix(p){
@@ -11,13 +12,10 @@ export async function matrix(p){
   for(const origin of ["工作目录","我上传的","AI 交付"]){
     for(const f of files){
       if(origin==="我上传的")await click('[data-message-attachments] > span[title="'+f+'"]')
+      else if(origin==="工作目录")await openNative(p,f)
       else{
         await click("[data-dfa=chat]")
-        if(origin==="工作目录")await click('.dfa-file[title="'+f+'"]')
-        else{
-          await button("对话文件")
-          await p.locator(".dfa-file").filter({hasText:f}).filter({hasText:"第 1 轮"}).click()
-        }
+        await p.locator(".dfa-file").filter({hasText:f}).filter({hasText:"第 1 轮"}).click()
       }
       const root=p.locator('[data-textpreview-url$="/'+f+'"]:visible').first()
       await root.waitFor({timeout:12000})

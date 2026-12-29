@@ -1,5 +1,5 @@
 .dfa-panel,.dfa-offer,.dfa-toast,.dfa-tip,.dfa-entry,.dfa-pin{
-  font:13px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  font:var(--dsh-content-font-size,13px)/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
   color:#242622;
 }
 .dfa-panel,.dfa-offer,.dfa-toast,.dfa-tip{
@@ -33,10 +33,11 @@
 .dfa-full{max-height:55vh}
 .dfa-comment{white-space:pre-wrap;overflow-wrap:anywhere}
 .dfa-image{object-fit:contain;max-height:190px;max-width:100%}
-.dfa-input,.dfa-search{border:1px solid #dcded8;border-radius:10px;background:white;color:#252825;
+.dfa-picker{max-width:100%;font:inherit;padding:6px;border-radius:8px}
+.dfa-input{border:1px solid #dcded8;border-radius:10px;background:white;color:#252825;
   font:inherit;resize:vertical;padding:10px;width:100%;min-height:42px}
 .dfa-input{height:96px}
-.dfa-input:focus,.dfa-search:focus{outline:2px solid #8b9784}
+.dfa-input:focus{outline:2px solid #8b9784}
 .dfa-offer{padding:5px;border-radius:12px}
 .dfa-toast,.dfa-tip{bottom:75px;left:50%;transform:translateX(-50%);background:#292c28;color:white;
   padding:9px 16px;pointer-events:none;z-index:100015;max-width:80vw;overflow-wrap:anywhere}
@@ -71,3 +72,18 @@
 .dfa-element-pair>.dfa-button:last-child{font-size:11px}
 .dfa-panel button:focus-visible,.dfa-history:focus-visible{outline:2px solid #5275cb;outline-offset:-2px}
 .dfa-panel .dfa-list {max-height:58vh}
+
+.dfa-offer button:focus-visible{outline:2px solid #78a4ff;outline-offset:1px}
+:root[style*="color-scheme: dark"]{
+  .dfa-panel,.dfa-offer{background:#232529;color:#f0f1f3;border-color:#40444a;box-shadow:0 8px 32px #0006}
+  .dfa-button:not(.dfa-pin),.dfa-entry,.dfa-grid th{background:#34373c;color:#f3f4f6}
+  .dfa-button:not(.dfa-pin):hover,.dfa-entry:hover{background:#464c53}
+  .dfa-button:is(.dfa-primary,.dfa-active){background:#dce7ff;color:#17243d}
+  .dfa-button:is(.dfa-primary,.dfa-active):hover{background:#bcd3ff}
+  .dfa-input{background:#191b1f;color:#f4f4f5;border-color:#555b64}
+  .dfa-path,.dfa-muted{color:#bbc2ce}
+  .dfa-warn{color:#ffbe78}
+  .dfa-snippet,.dfa-quote,.dfa-grid td{background:#453c24;color:#fff4ce}
+  .dfa-grid td,.dfa-grid th,.dfa-card{border-color:#515357}
+  .dfa-toast,.dfa-tip{background:#e7eaf1;color:#1e232a}
+}

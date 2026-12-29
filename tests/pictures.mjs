@@ -1,3 +1,4 @@
+import {openNative} from "./native.mjs"
 import assert from "node:assert/strict"
 export async function pictures(p,shot=async()=>{}){
   const wait=(ms=180)=>p.waitForTimeout(ms)
@@ -10,7 +11,7 @@ export async function pictures(p,shot=async()=>{}){
   }
   await p.locator("[data-composer-input]").fill("请检查这两处。")
   await p.locator("input[type=file]").last().setInputFiles({name:"保留.md",mimeType:"text/markdown",buffer:Buffer.from("sample")})
-  await tap("[data-dfa=chat]");await tap('.dfa-file[title="test.pdf"]')
+  await openNative(p,"test.pdf")
   const canvas=p.locator("[data-pdf-preview] canvas").first()
   await canvas.waitFor({timeout:16000});await wait(420)
   for(const [i,comment] of ["核对目标值","检查差异"].entries()){
@@ -36,6 +37,8 @@ export async function pictures(p,shot=async()=>{}){
   await verify(2)
   await quote.hover()
   await quote.locator("button").click()
+  // Let the native hover card over the next quote close before opening the toolbar.
+  await p.mouse.move(30,30)
   await wait(420)
   await verify(1)
   assert.ok(await p.getByText("保留.md",{exact:true}).first().isVisible())
