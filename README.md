@@ -37,9 +37,11 @@
 
 ## 安装与升级
 
-在「插件 → 添加插件」输入 `https://github.com/sophie007w/dsh-file-annotations`，或从 [GitHub 正式版](https://github.com/sophie007w/dsh-file-annotations/releases/tag/v0.1.1) 下载源码压缩包，解压后在「添加插件」中选择含 package.json 的文件夹。如需内置升级，请先确认 [npm 上的 dsh-deepnote](https://www.npmjs.com/package/dsh-deepnote) 已上架且指向本仓库，再通过 npm 安装。当 Harness 检测到更高且兼容的正式版本时，「已安装」列表会显示蓝点。点开 **DeepNote · 文件批注**，核对目标版本，点击「升级到…」并确认，按提示重启。已经是最新版时不会显示升级按钮。
+**推荐通过 npm 安装**　在 Harness 的「插件 → 添加插件」输入 `dsh-deepnote`。核对 [npm 包](https://www.npmjs.com/package/dsh-deepnote) 的发布者为 `sophie007w`，仓库指向本项目。安装公开包无需注册 npm 账号。
 
-**从旧版迁移一次**　如果安装的是 sophie007w 发布的 `dsh-file-annotations` 测试版，请先保存未发送的内容，先确认能取得新版，再核对来源，在插件管理中移除旧插件，按上面的方法添加 DeepNote。原文件和已发消息不需要迁移。旧引用能否定位取决于原会话、原件版本和位置记录。不要同时启用新旧插件。npm 上的 `dsh-file-annotations` 属于另一位作者。
+**如何升级**　通过 npm 安装后，当 Harness 检测到更高且兼容的正式版本时，「已安装」列表会显示蓝点。点开 **DeepNote · 文件批注**，核对目标版本，点击「升级到…」并确认。已经是最新版时不会显示升级按钮。
+
+**从 GitHub 或本地安装包切换**　已装 0.1.1 的用户可继续使用。想在插件页接收后续升级时，请先保存未发送的内容，确认 npm 版可获取，再核对并移除本项目旧版，按上面的方法重新安装一次。不要同时启用两个版本。历史引用保留在原对话里，定位依赖原文件和版本。npm 上的 `dsh-file-annotations` 属于其他作者。
 
 **Windows 用户**　alpha.4 及更早版本在打开工作目录文件或从对话卡片直接打开 Word 时，可能误报无权访问或文件有变化。请按上面的步骤更新，无需管理员权限。
 
@@ -50,15 +52,15 @@
 ```text
 请帮我在当前使用的 DeepSeek Harness 中安装或升级「DeepNote · 文件批注」。
 官方项目地址为 https://github.com/sophie007w/dsh-file-annotations
-npm 包名是 dsh-deepnote。不要安装 npm 上的 dsh-file-annotations。
+npm 包名是 dsh-deepnote，发布者为 sophie007w。不要安装 npm 上的 dsh-file-annotations。
 
 1. 核对当前配置、Harness 版本和 npm 包的仓库归属。0.1.1 适配 Harness 0.4.0-rc.1。
-   若 npm 尚未上架，请改用上述 GitHub 仓库的 v0.1.1 源码安装，说明此方式后续须手动升级。
+   若下载失败，请先保留现有插件，核对 npm 官方源，稍后重试。
    如果来源或兼容性无法确认，请停下告诉我原因，不要自动升级 Harness。
 2. 已通过 npm 安装 dsh-deepnote 时，检查兼容的正式版并使用原生升级功能。
    如果已有本项目旧版或通过 GitHub、本地安装，请先提醒我保存未发送内容，
    确认新版可用，经我确认后再移除旧版并安装新版。其他作者的插件不要动。
-3. npm 已上架时，首次安装请在「插件 → 添加插件」使用 npm 包 dsh-deepnote。
+3. 首次安装请在「插件 → 添加插件」使用 npm 包 dsh-deepnote。
    如需重启请提醒我保存工作。无法操作当前客户端时给出具体步骤。
 4. 告诉我安装的版本，确认已启用且对话输入框工具栏有「文件批注」。
    请不要修改我的文档或替我发送消息。
@@ -66,9 +68,9 @@ npm 包名是 dsh-deepnote。不要安装 npm 上的 dsh-file-annotations。
 
 ### 手动安装
 
-1. 确认 npm 已上架后，打开「插件 → 添加插件」，输入 `dsh-deepnote@0.1.1`，核对来源后安装。版本刚发布时，镜像可能稍晚同步。
+1. 打开「插件 → 添加插件」，输入 `dsh-deepnote`，核对来源后安装。如需指定本版，可输入 `dsh-deepnote@0.1.1`。
 2. 按 Harness 提示重启。在插件页确认名称和版本，在对话输入框工具栏找到「文件批注」。
-3. 若通过 GitHub 仓库、解压文件夹或压缩包安装，不能依靠上述 npm 蓝点升级。要切换安装来源，请先保存工作，核对并移除本项目旧版。
+3. 也可从 [GitHub 正式版](https://github.com/sophie007w/dsh-file-annotations/releases/tag/v0.1.1) 下载源码压缩包，解压后选择含 package.json 的文件夹。此方式需要手动更新。
 
 命令行用户可使用单独的测试配置。
 
